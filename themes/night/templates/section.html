@@ -1,19 +1,21 @@
 {% extends "base.html" %}
+{% import "macros/posts.html" as posts %}
+
+{% set current_nav = "writing" %}
 
 {% block content %}
-  <h1>{{ section.title }}</h1>
-  {% if section.description %}<p>{{ section.description }}</p>{% endif %}
-  {% set current = get_section(path=section.relative_path) %}
-  {% set pages = current.pages | filter(attribute="draft", value=false) %}
-  {% if pages %}
-    <ul>
-      {% for page in pages %}
-        <li>
-          <a href="{{ page.permalink }}">{{ page.title }}</a>
-          {% if page.date %}<time datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%Y-%m-%d") }}</time>{% endif %}
-        </li>
-      {% endfor %}
-    </ul>
+  {%- set topic_slug = section.relative_path | split(pat="/") | first %}
+  <div class="topic-intro">
+    <h1>{{ section.title }}</h1>
+    {% if section.description %}<p class="topic-description">{{ section.description }}</p>{% endif %}
+    {{ posts::topic_chips(current_topic=topic_slug) }}
+  </div>
+  {#- paginate_by empties section.pages in this context, so read the pages from the section itself. -#}
+  {%- set topic = get_section(path=section.relative_path) %}
+  {%- set published = topic.pages | filter(attribute="draft", value=false) %}
+  {% if published | length > 0 %}
+  <div class="writing-index">
+    {{ posts::year_index(pages=published) }}
+  </div>
   {% endif %}
-  {{ section.content | safe }}
 {% endblock content %}
