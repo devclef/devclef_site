@@ -143,19 +143,33 @@ body {
   gap: 36px;
 }
 
-.home-intro {
+.home-intro,
+.topic-intro {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.home-intro h1 {
+.home-intro h1,
+.topic-intro h1 {
   margin: 0;
   font-family: "Space Grotesk", system-ui, sans-serif;
   font-weight: 700;
   font-size: clamp(40px, 5vw, 60px);
   line-height: 1.04;
   letter-spacing: -0.025em;
+}
+
+/* Topic page: design/README.md "Topic page". */
+.topic-description {
+  margin: 0;
+  max-width: 60ch;
+  overflow-wrap: break-word;
+  color: var(--text-soft);
+}
+
+.topic-intro h1 {
+  overflow-wrap: break-word;
 }
 
 .topic-chips {
