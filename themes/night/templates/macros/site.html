@@ -1,0 +1,43 @@
+{% macro topic_dot(topic) %}
+  {%- if topic is string -%}
+    {%- set slug = topic | split(pat="/") | first -%}
+    {%- set topic_section = get_section(path=slug ~ "/_index.md") -%}
+    {%- set extra = topic_section.extra -%}
+  {%- else -%}
+    {%- set slug = topic.relative_path | split(pat="/") | first -%}
+    {%- set extra = topic.extra -%}
+  {%- endif -%}
+  {%- set known = ["operations", "code", "tuba", "reef-tank"] -%}
+  {%- if slug in known -%}
+    <span class="topic-dot topic-dot--{{ slug }}" aria-hidden="true"></span>
+  {%- elif extra.color is defined and extra.color != "" -%}
+    <span class="topic-dot" style="--topic-color: {{ extra.color }}" aria-hidden="true"></span>
+  {%- else -%}
+    <span class="topic-dot topic-dot--muted" aria-hidden="true"></span>
+  {%- endif -%}
+{% endmacro topic_dot %}
+
+{% macro project_list() %}
+  {%- set data = load_data(path="data/projects.toml") -%}
+  {%- if data.project is defined and data.project | length > 0 -%}
+    <section id="projects" class="projects">
+      <div class="projects-head">
+        <h2>Projects</h2>
+        <a class="projects-github" href="https://github.com/devclef">Everything on GitHub →</a>
+      </div>
+      <div class="project-list">
+        {%- for project in data.project %}
+          <div class="project-row">
+            <a class="project-name" href="{{ project.url }}">{{ project.name }}</a>
+            {%- if project.description is defined and project.description | trim != "" %}
+              <span class="project-description">{{ project.description }}</span>
+            {%- endif %}
+            {%- if project.language is defined and project.language | trim != "" %}
+              <span class="project-language">{{ project.language }}</span>
+            {%- endif %}
+          </div>
+        {%- endfor %}
+      </div>
+    </section>
+  {%- endif -%}
+{% endmacro project_list %}

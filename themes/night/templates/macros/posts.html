@@ -1,0 +1,135 @@
+{% import "macros/site.html" as site %}
+
+{#-
+  The shared published-post collector.
+
+  Tera macros render strings, not arrays, so this emits one source path per
+  line: every direct page of every topic, drafts excluded, in the shared
+  date/source order. Callers resolve the paths with get_page().
+-#}
+{% macro published_posts() -%}
+  {%- set root = get_section(path="_index.md") -%}
+  {%- set_global collected_posts = [] -%}
+  {%- for subsection_path in root.subsections -%}
+    {%- set subsection = get_section(path=subsection_path) -%}
+    {%- set direct = subsection.pages | filter(attribute="draft", value=false) -%}
+    {%- set_global collected_posts = collected_posts | concat(with=direct) -%}
+  {%- endfor -%}
+  {%- set ordered = collected_posts | sort(attribute="relative_path") | reverse | sort(attribute="date") | reverse -%}
+  {%- for post in ordered %}{{ post.relative_path }}
+{% endfor -%}
+{%- endmacro published_posts %}
+
+{% macro topic_dot(topic) %}
+  {{- site::topic_dot(topic=topic) -}}
+{% endmacro topic_dot %}
+
+{% macro project_list() %}
+  {{- site::project_list() -}}
+{% endmacro project_list %}
+
+{% macro topic_chips(current_topic="") %}
+  {%- set root = get_section(path="_index.md") -%}
+  {%- set_global chip_sections = [] -%}
+  {%- set_global chip_total = 0 -%}
+  {%- for subsection_path in root.subsections -%}
+    {%- set subsection = get_section(path=subsection_path) -%}
+    {%- set published = subsection.pages | filter(attribute="draft", value=false) -%}
+    {%- set count = published | length -%}
+    {%- if count > 0 -%}
+      {%- set_global chip_sections = chip_sections | concat(with=[subsection]) -%}
+      {%- set_global chip_total = chip_total + count -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- set by_title = chip_sections | sort(attribute="title") -%}
+  {%- set_global ordered_chips = [] -%}
+  {%- for candidate in by_title -%}
+    {%- set candidate_count = candidate.pages | filter(attribute="draft", value=false) | length -%}
+    {%- set_global inserted = false -%}
+    {%- set_global next_chips = [] -%}
+    {%- for existing in ordered_chips -%}
+      {%- set existing_count = existing.pages | filter(attribute="draft", value=false) | length -%}
+      {%- if not inserted and candidate_count > existing_count -%}
+        {%- set_global next_chips = next_chips | concat(with=[candidate, existing]) -%}
+        {%- set_global inserted = true -%}
+      {%- else -%}
+        {%- set_global next_chips = next_chips | concat(with=[existing]) -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if not inserted -%}
+      {%- set_global next_chips = next_chips | concat(with=[candidate]) -%}
+    {%- endif -%}
+    {%- set_global ordered_chips = next_chips -%}
+  {%- endfor -%}
+  {%- set all_current = current_topic == "" or current_topic == "all" -%}
+  <div class="topic-chips" aria-label="Topics">
+    <a class="topic-chip{% if all_current %} is-current{% endif %}" href="{{ get_url(path='/') }}"{% if all_current %} aria-current="page"{% endif %}>All <span class="topic-count">{{ chip_total }}</span></a>
+    {%- for topic in ordered_chips %}
+      {%- set slug = topic.relative_path | split(pat="/") | first -%}
+      {%- set count = topic.pages | filter(attribute="draft", value=false) | length -%}
+      {%- set is_current = slug == current_topic %}
+      <a class="topic-chip{% if is_current %} is-current{% endif %}" href="{{ topic.permalink }}"{% if is_current %} aria-current="page"{% endif %}>{{ site::topic_dot(topic=topic) }}<span class="topic-name">{{ topic.title }}</span> <span class="topic-count">{{ count }}</span></a>
+    {%- endfor %}
+  </div>
+{% endmacro topic_chips %}
+
+{% macro post_row(post, topic) %}
+  {%- if topic is string -%}
+    {%- set topic = get_section(path=topic ~ "/_index.md") -%}
+  {%- endif -%}
+  <div class="post-row">
+    <time class="post-date" datetime="{{ post.date | date(format='%Y-%m-%d') }}">{{ post.date | date(format='%m-%d') }}</time>
+    <a class="post-title" href="{{ post.permalink }}">{{ post.title }}</a>
+    <span class="post-topic">{{ site::topic_dot(topic=topic) }}<span class="topic-name">{{ topic.title }}</span></span>
+  </div>
+{% endmacro post_row %}
+
+{% macro year_index(pages) %}
+  {%- set ordered = pages | sort(attribute="relative_path") | reverse | sort(attribute="date") | reverse -%}
+  {%- set_global years = [] -%}
+  {%- for post in ordered -%}
+    {%- set year = post.date | date(format="%Y") -%}
+    {%- if year not in years -%}
+      {%- set_global years = years | concat(with=[year]) -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- for year in years -%}
+    {%- set_global year_posts = [] -%}
+    {%- for post in ordered -%}
+      {%- if post.date | date(format="%Y") == year -%}
+        {%- set_global year_posts = year_posts | concat(with=[post]) -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- set count = year_posts | length -%}
+    <section class="year-group">
+      <h2 class="year-heading"><span class="year-number">{{ year }}</span><span class="year-count">{{ count }} post{% if count != 1 %}s{% endif %}</span></h2>
+      <div class="year-rows">
+        {%- for post in year_posts %}
+          {%- if count > 8 and loop.index == 5 %}
+            <details class="year-fold">
+              <summary>Show {{ count - 4 }} more from {{ year }}</summary>
+              <div class="fold-rows">
+          {%- endif %}
+          {%- set topic_slug = post.relative_path | split(pat="/") | first -%}
+          {%- set topic = get_section(path=topic_slug ~ "/_index.md") -%}
+          {{- self::post_row(post=post, topic=topic) }}
+          {%- if count > 8 and loop.index == count %}
+              </div>
+            </details>
+          {%- endif %}
+        {%- endfor %}
+      </div>
+    </section>
+  {%- endfor -%}
+{% endmacro year_index %}
+
+{% macro all_year_index() %}
+  {%- set paths = self::published_posts() | trim -%}
+  {%- set_global collected_pages = [] -%}
+  {%- if paths != "" -%}
+    {%- for path in paths | split(pat="\n") -%}
+      {%- set_global collected_pages = collected_pages | concat(with=[get_page(path=path)]) -%}
+    {%- endfor -%}
+  {%- endif -%}
+  {{- self::year_index(pages=collected_pages) -}}
+{% endmacro all_year_index %}
