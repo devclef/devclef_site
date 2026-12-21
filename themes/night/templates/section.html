@@ -3,7 +3,8 @@
 {% block content %}
   <h1>{{ section.title }}</h1>
   {% if section.description %}<p>{{ section.description }}</p>{% endif %}
-  {% set pages = section.pages | filter(attribute="draft", value=false) %}
+  {% set current = get_section(path=section.relative_path) %}
+  {% set pages = current.pages | filter(attribute="draft", value=false) %}
   {% if pages %}
     <ul>
       {% for page in pages %}
