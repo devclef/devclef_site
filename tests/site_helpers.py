@@ -177,7 +177,6 @@ class _DOMBuilder(HTMLParser):
             if self._stack[index].tag == tag:
                 del self._stack[index:]
                 return
-        raise ValueError(f"Unexpected closing tag </{tag}>")
 
     def handle_data(self, data):
         text_node = Node(text=data, parent=self._stack[-1])
@@ -234,13 +233,20 @@ class XmlElement:
         return dict(self.element.attrib)
 
     def find(self, name):
-        for child in self.element:
-            if _local_name(child.tag) == name:
-                return XmlElement(child)
-        return None
+        match = self.findall(name)
+        return match[0] if match else None
 
     def findall(self, name):
-        return [XmlElement(child) for child in self.element if _local_name(child.tag) == name]
+        target = name.rsplit("}", 1)[-1] if "}" in name else name
+        if "}" in name:
+            elements = [el for el in self.element.iter() if el.tag == name]
+        else:
+            elements = [
+                el
+                for el in self.element.iter()
+                if el is not self.element and _local_name(el.tag) == target
+            ]
+        return [XmlElement(el) for el in elements]
 
     def __repr__(self):
         return f"<XmlElement {self.local_name!r}>"
