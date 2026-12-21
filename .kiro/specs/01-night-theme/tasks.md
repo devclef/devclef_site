@@ -50,7 +50,7 @@
     - A reviewer sees no diff under `config.toml`, `themes/terminus/`, `.gitmodules`, `design/`, `scripts/`, `Dockerfile`, `.dockerignore`, `.gitignore`, `CLAUDE.md`, `content/` or `data/`, and both builds pass `bash scripts/check.sh`.
   - _Requirements: R1.1, R1.2, R1.3, R1.4, R1.5, R1.6, R12.1, R12.3, R12.4, R13.9_
 
-- [ ] 3. Build the home writing index and Projects
+- [x] 3. Build the home writing index and Projects
   - Agent: `dev` · Depends on: 2
   - Scope: `themes/night/templates/index.html`, `themes/night/templates/macros/posts.html`, `themes/night/templates/macros/site.html`, `themes/night/static/css/night.css`, `tests/test_home.py`
   - Design: `design.md` headings "R3 Home page and the writing index" and "Tests"; `design/README.md` headings "Home (`/`) — see `home.html`", "Tokens", "Type" and "Layout"
