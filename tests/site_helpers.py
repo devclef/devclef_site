@@ -442,3 +442,173 @@ def expected_url(post):
     """Built URL for a post: <topic>/<slug>/."""
     url = f"{post['topic']}/{post['slug']}/"
     return "/" + url.lstrip("/")
+
+
+def _point_date(point):
+    if isinstance(point, dict):
+        value = point.get("date")
+    else:
+        value = getattr(point, "date", None)
+    return _as_date(value)
+
+
+def _point_source(point):
+    if isinstance(point, dict):
+        for key in ("relative_path", "source_path", "path"):
+            value = point.get(key)
+            if value is not None:
+                return str(value)
+        return ""
+    for key in ("relative_path", "source_path", "path"):
+        value = getattr(point, key, None)
+        if value is not None:
+            return str(value)
+    return ""
+
+
+def _point_evergreen(point):
+    if isinstance(point, dict):
+        if "evergreen" in point:
+            return bool(point["evergreen"])
+        front = point.get("front_matter")
+        if isinstance(front, dict):
+            extra = front.get("extra")
+            if isinstance(extra, dict):
+                return bool(extra.get("evergreen", False))
+        return False
+    return bool(getattr(point, "evergreen", False))
+
+
+def order_posts(points):
+    """Return a new list of posts: date descending, source path ascending."""
+    return sorted(
+        list(points),
+        key=lambda point: (
+            _neg_date(_point_date(point)),
+            _point_source(point),
+        ),
+    )
+
+
+class _Descending:
+    def __init__(self, value):
+        self.value = value
+
+    def __lt__(self, other):
+        return self.value > other.value
+
+    def __eq__(self, other):
+        return self.value == other.value
+
+
+def _neg_date(value):
+    if value is None:
+        return _Descending(datetime.date.min)
+    return _Descending(value)
+
+
+def year_groups(points):
+    """Order posts and group them by four-digit year, newest year first."""
+    ordered = order_posts(points)
+    groups = {}
+    for point in ordered:
+        date = _point_date(point)
+        year = date.year if date is not None else ""
+        groups.setdefault(year, []).append(point)
+    return dict(
+        sorted(
+            groups.items(),
+            key=lambda item: (item[0] == "", -item[0] if isinstance(item[0], int) else 0),
+        )
+    )
+
+
+def year_counts(points):
+    """Return {year: '<n> post' or '<n> posts'} for each year group."""
+    result = {}
+    for year, items in year_groups(points).items():
+        count = len(items)
+        result[year] = "1 post" if count == 1 else f"{count} posts"
+    return result
+
+
+def _archive_years(years):
+    if years is None:
+        config = load_toml()
+        extra = config.get("extra") if isinstance(config.get("extra"), dict) else {}
+        value = extra.get("archive_after_years", 5)
+    else:
+        value = years
+    return int(value)
+
+
+def _shift_years(day, years):
+    year = day.year - int(years)
+    try:
+        return day.replace(year=year)
+    except ValueError:
+        import calendar
+
+        last = calendar.monthrange(year, day.month)[1]
+        return day.replace(year=year, day=last)
+
+
+def archive_cutoff(today=None, years=None):
+    """Calendar date on which posts become archive notes.
+
+    Posts strictly older than this date (ISO comparison) get the note.
+    """
+    if today is None:
+        today = datetime.date.today()
+    today = _as_date(today)
+    return _shift_years(today, _archive_years(years))
+
+
+def archive_predicate(post_date, evergreen=False, today=None, years=None):
+    """True when a post gets the archive note."""
+    if evergreen:
+        return False
+    date = _as_date(post_date)
+    if date is None:
+        return False
+    cutoff = archive_cutoff(today=today, years=years)
+    return date.isoformat() < cutoff.isoformat()
+
+
+def load_projects():
+    """Load data/projects.toml fresh. Returns projects in file order."""
+    path = repo_path("data/projects.toml")
+    if not path.is_file():
+        return []
+    with path.open("rb") as handle:
+        data = tomllib.load(handle)
+    raw = data.get("project", [])
+    if isinstance(raw, dict):
+        raw = [raw]
+    result = []
+    for entry in raw:
+        if not isinstance(entry, dict):
+            continue
+        project = {
+            "name": entry.get("name"),
+            "url": entry.get("url"),
+        }
+        if "description" in entry:
+            project["description"] = entry["description"]
+        if "language" in entry:
+            project["language"] = entry["language"]
+        result.append(project)
+    return result
+
+
+def load_now():
+    """Load data/now.toml fresh. Returns the note dict with text trimmed."""
+    path = repo_path("data/now.toml")
+    if not path.is_file():
+        return {"text": ""}
+    with path.open("rb") as handle:
+        data = tomllib.load(handle)
+    note = dict(data)
+    text = note.get("text", "")
+    note["text"] = str(text).strip() if text is not None else ""
+    return note
