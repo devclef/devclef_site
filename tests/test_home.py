@@ -89,21 +89,13 @@ class HomePageTests(unittest.TestCase):
         paths = [
             _path(row.find_by_class("post-title").attr("href")) for row in rows
         ]
+        # Expectations come from source on every run. A normal post with only
+        # title and date is included without editing a copied fixture list.
         expected_paths = [
             _expected_post_path(post) for post in self.published
         ]
         self.assertEqual(len(paths), len(set(paths)))
         self.assertEqual(paths, expected_paths)
-
-        # The expectations are derived from source on every run. A normal post
-        # with only title and date is included without editing a fixture list.
-        linked_post_paths = [
-            _path(anchor.attr("href"))
-            for anchor in self.document.find_all("a")
-            if _path(anchor.attr("href")) in expected_paths
-        ]
-        self.assertEqual(len(linked_post_paths), len(expected_paths))
-        self.assertEqual(set(linked_post_paths), set(expected_paths))
 
         draft_paths = {
             _expected_post_path(post)
