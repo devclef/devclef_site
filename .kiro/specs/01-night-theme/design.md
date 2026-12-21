@@ -145,8 +145,9 @@ section. It does not render `section.content` or the root section's paginator.
 
 All post collection uses one deterministic query pattern. `get_section(path
 ="_index.md")` supplies the root `subsections`; each subsection path is loaded
-with `get_section`, and only its direct `pages` with `draft == false` are
-appended. The root `pages` collection is deliberately not used, so a
+with `get_section`, and only direct `pages` selected with
+`filter(attribute="draft", value=false)` are appended. The root `pages`
+collection is deliberately not used, so a
 `transparent = true` subsection cannot add the same post twice. This discovers
 the four topic folders without hard-coding their names and excludes
 `content/about.md` because it is not in a topic.
@@ -213,9 +214,9 @@ Projects section.
 The h1 is `section.title`, followed by a `.topic-description` paragraph
 containing `section.description`. The chips are the same `topic_chips()` macro
 used on the home page, with `topic.components | last` identifying the current
-section. `year_index(section.pages | filter(draft == false))` supplies the same
-year and row markup as the home index. Because it reads only direct section
-pages, a topic page contains only its own posts.
+section. `year_index(section.pages | filter(attribute="draft", value=false))`
+supplies the same year and row markup as the home index. Because it reads only
+direct section pages, a topic page contains only its own posts.
 
 The existing `transparent` values are left untouched. `section.pages` is used
 for the current section and the home collector reads each section directly, so
