@@ -61,7 +61,7 @@
     - A reviewer can add a normal post with `title` and `date` to a topic folder and see it on the home and topic indexes without a template or stylesheet change; `bash scripts/check.sh` passes.
   - _Requirements: R1.6, R3.1, R3.2, R3.3, R3.4, R3.5, R3.6, R3.7, R3.8, R13.3_
 
-- [ ] 4. Build the topic pages
+- [x] 4. Build the topic pages
   - Agent: `dev` · Depends on: 3
   - Scope: `themes/night/templates/section.html`, `themes/night/templates/macros/posts.html`, `themes/night/static/css/night.css`, `tests/test_topics.py`
   - Design: `design.md` headings "R4 Topic pages" and "Tests"; `design/README.md` heading "Topic page (`/operations/` and the others)"
