@@ -89,8 +89,21 @@ class HomePageTests(unittest.TestCase):
         paths = [
             _path(row.find_by_class("post-title").attr("href")) for row in rows
         ]
+        expected_paths = [
+            _expected_post_path(post) for post in self.published
+        ]
         self.assertEqual(len(paths), len(set(paths)))
-        self.assertEqual(paths, [_expected_post_path(post) for post in self.published])
+        self.assertEqual(paths, expected_paths)
+
+        # The expectations are derived from source on every run. A normal post
+        # with only title and date is included without editing a fixture list.
+        linked_post_paths = [
+            _path(anchor.attr("href"))
+            for anchor in self.document.find_all("a")
+            if _path(anchor.attr("href")) in expected_paths
+        ]
+        self.assertEqual(len(linked_post_paths), len(expected_paths))
+        self.assertEqual(set(linked_post_paths), set(expected_paths))
 
         draft_paths = {
             _expected_post_path(post)
@@ -251,6 +264,14 @@ class HomePageTests(unittest.TestCase):
     def test_no_pagination_controls_or_links(self):
         self.assertEqual(
             len(self.document.find_all_by_class("post-row")), len(self.published)
+        )
+        self.assertFalse(
+            [
+                node
+                for node in self.document.find_all()
+                if any("pagination" in name for name in node.classes)
+            ],
+            "unexpected pagination control",
         )
         for anchor in self.document.find_all("a"):
             path = _path(anchor.attr("href"))
