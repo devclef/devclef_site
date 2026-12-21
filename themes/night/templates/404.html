@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Nothing here. | {{ config.title }}{% endblock title %}
+
+{% block content %}
+  <h1>Nothing here.</h1>
+  <p>That page is not part of this site.</p>
+  <p><a href="{{ get_url(path='/') }}">Back to the index</a></p>
+{% endblock content %}
