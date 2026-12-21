@@ -1,0 +1,33 @@
+name: CI
+
+# The check that gates every pull request: the same scripts/check.sh the Crew
+# Task Runner runs after each agent step. oompah waits for the job named
+# "CI OK" in the workflow named "CI".
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: CI OK
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Checks
+        run: bash scripts/check.sh
+      # While the redesign is built beside the live site, each run keeps the
+      # next site as a download so it can be looked at before the cut-over.
+      - name: Keep the next site as an artifact
+        if: ${{ hashFiles('config.next.toml') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-next
+          path: .cache/site-next
+          retention-days: 14

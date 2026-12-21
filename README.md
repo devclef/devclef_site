@@ -80,3 +80,11 @@ Example pull/run (GHCR):
 docker pull ghcr.io/<owner>/<repo>:latest
 docker run --rm -p 8080:80 ghcr.io/<owner>/<repo>:latest
 ```
+
+## Agent loop (oompah)
+This repository is worked through [oompah](https://github.com/devclef/oompah); its routing lives in `devclef/agentic-config`.
+
+- `CLAUDE.md` is the project guide every agent reads first. `design/` holds the design being built.
+- `.github/agents.json` says which paths each role may change. After changing it or a prompt under `.kiro/agents/prompts/`, regenerate the agent files with oompah's `python3 tools/project.py agents <this repo>`.
+- `scripts/check.sh` is the one check, for the Task Runner and for CI (`CI OK`). `scripts/zola.sh` runs the pinned Zola and downloads it when it is not installed.
+- A feature request is an issue labelled `agent:spec-author` and `status:ready`. The spec lands under `.kiro/specs/`, and `.github/workflows/spec-sync.yml` opens one ticket per task.

@@ -1,0 +1,114 @@
+<!doctype html>
+<!--
+  Design reference for devclef.com, direction "Night". Not a template.
+  The inline styles are here so every value can be read off the page; the real
+  site uses templates and one stylesheet built on the tokens in design/README.md.
+  Where this page and design/README.md disagree, README.md wins.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>DevClef: home (design reference)</title>
+<style>
+@font-face{font-family:"Inter";src:url("../static/fonts/inter-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url("../static/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../static/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");font-weight:100 800;font-display:swap}
+body{margin:0;background:#0F1317}
+a{color:#E5B95C;text-decoration:none}
+a:hover{color:#F3D48E;text-decoration:underline}
+</style>
+</head>
+<body>
+<div style="background: #0F1317; color: #E8EBED; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.6">
+<div style="max-width: 1180px; margin: 0 auto; padding: 48px 32px 56px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 48px 72px; align-items: flex-start">
+
+<aside style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; color: #E8EBED; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px; letter-spacing: -0.015em">
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 26 26" fill="none"><circle cx="7" cy="10" r="2.4" fill="#E5B95C"></circle><path d="M7 10C7 4.5 17 3.5 17 10.5C17 16.5 11 20.5 4.5 23" stroke="#E5B95C" stroke-width="2.4" stroke-linecap="round"></path><circle cx="22" cy="7.5" r="1.6" fill="#E8EBED"></circle><circle cx="22" cy="13.5" r="1.6" fill="#E8EBED"></circle></svg>
+devclef
+</a>
+<svg aria-hidden="true" width="100%" height="25" preserveAspectRatio="none" viewBox="0 0 100 25" style="display: block"><path d="M0 .5H100M0 6.5H100M0 12.5H100M0 18.5H100M0 24.5H100" stroke="#E5B95C" stroke-opacity=".45" stroke-width="1" vector-effect="non-scaling-stroke"></path></svg>
+<p style="margin: 0; font-size: 16px; color: #C3CAD0">Jacob Morgan in Stockholm. Rust tools, infrastructure notes, aquarium automation and E♭ tuba practice.</p>
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px; margin: 0 -12px; font-weight: 500">
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; background: #1C2228; color: #E5B95C">Writing</a>
+<a href="#projects" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E8EBED">Projects</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E8EBED">About</a>
+<a href="https://github.com/devclef" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E8EBED">GitHub</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E8EBED">RSS</a>
+</nav>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid #2A3138; border-radius: 12px; background: #151A1F">
+<h2 style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: #9BA5AE">NOW · [DATE]</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5">[WHAT YOU ARE BUILDING, PRACTISING OR GROWING RIGHT NOW]</p>
+</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(40px, 5vw, 60px); line-height: 1.04; letter-spacing: -0.025em">Everything I've written down.</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; font-weight: 500">
+<a href="#" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: #E5B95C; color: #14181B">All <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">22</span></a>
+<a href="#" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #3A434A; color: #E8EBED"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5CC8BE"></span>Operations <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA5AE">17</span></a>
+<a href="#" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #3A434A; color: #E8EBED"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #9AA7FF"></span>Code <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA5AE">4</span></a>
+<a href="#" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #3A434A; color: #E8EBED"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #E5B95C"></span>Tuba <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA5AE">1</span></a>
+</div>
+</div>
+<section style="display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: flex-start">
+<h2 style="flex: none; width: 96px; margin: 0; padding-top: 6px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.02em; color: #E5B95C">2021<span style="display: block; font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.04em; color: #9BA5AE">1 post</span></h2>
+<div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; border-bottom: 1px solid #2A3138">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">12-14</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">Tuba Trainer</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #E5B95C"></span>Tuba</span></div>
+</div>
+</section>
+<section style="display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: flex-start">
+<h2 style="flex: none; width: 96px; margin: 0; padding-top: 6px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.02em; color: #E5B95C">2016<span style="display: block; font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.04em; color: #9BA5AE">1 post</span></h2>
+<div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; border-bottom: 1px solid #2A3138">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">02-13</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">Garmin + ELK Fun</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5CC8BE"></span>Operations</span></div>
+</div>
+</section>
+<section style="display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: flex-start">
+<h2 style="flex: none; width: 96px; margin: 0; padding-top: 6px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.02em; color: #E5B95C">2014<span style="display: block; font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.04em; color: #9BA5AE">8 posts</span></h2>
+<div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; border-bottom: 1px solid #2A3138">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">09-14</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">RabbitMQ and Logstash</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5CC8BE"></span>Operations</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">08-01</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">Merge Filter for Logstash</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5CC8BE"></span>Operations</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">07-15</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">'Alert' Filter for Logstash</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5CC8BE"></span>Operations</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">07-06</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">Snapshots in ElasticSearch</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5CC8BE"></span>Operations</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">07-06</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">Learnings from Logstash</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5CC8BE"></span>Operations</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">06-29</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">Varnish and Pelican Migration</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5CC8BE"></span>Operations</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">02-24</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">Dogecoin mining pool 'Dopey's Pool'</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5CC8BE"></span>Operations</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">02-04</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">One USB Drive, Two Partitions. Much useful.</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5CC8BE"></span>Operations</span></div>
+</div>
+</section>
+<section style="display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: flex-start">
+<h2 style="flex: none; width: 96px; margin: 0; padding-top: 6px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.02em; color: #E5B95C">2013<span style="display: block; font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.04em; color: #9BA5AE">12 posts</span></h2>
+<div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; border-bottom: 1px solid #2A3138">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">08-29</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">NS2 Dedicated Server - Linux</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5CC8BE"></span>Operations</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">07-26</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">Wireshark Fun</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5CC8BE"></span>Operations</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">07-22</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">Client/Server Python Scripts</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #9AA7FF"></span>Code</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 13px 0; border-top: 1px solid #2A3138"><span style="flex: none; width: 52px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE">05-15</span><a href="#" style="flex: 1 1 300px; color: #E8EBED; font-size: 18px; font-weight: 500">Raspberry Pi Project</a><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #9BA5AE"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #9AA7FF"></span>Code</span></div>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; border-top: 1px solid #2A3138; font-weight: 600; font-size: 15px">Show 8 more from 2013 →</a></div>
+</section>
+
+<section id="projects" style="display: flex; flex-direction: column; gap: 14px; padding-top: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.02em">Projects</h2>
+<a href="https://github.com/devclef" style="display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 15px">Everything on GitHub →</a>
+</div>
+<div style="display: flex; flex-direction: column; border-bottom: 1px solid #2A3138">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #2A3138"><a href="https://github.com/devclef/slackwatch" style="flex: 0 1 240px; color: #E8EBED; font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; overflow-wrap: anywhere">slackwatch</a><span style="flex: 999 1 300px; font-size: 16px; color: #C3CAD0">Watches your deployed containers and tells you when a new version is out.</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.06em; color: #9BA5AE">RUST</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #2A3138"><a href="https://slackspace.io/tuba/" style="flex: 0 1 240px; color: #E8EBED; font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; overflow-wrap: anywhere">Tuba Trainer</a><span style="flex: 999 1 300px; font-size: 16px; color: #C3CAD0">Fingering practice for B♭, E♭ and C tubas, right in the browser.</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.06em; color: #9BA5AE">JAVASCRIPT</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #2A3138"><a href="https://github.com/devclef/gopro-max-video-tools" style="flex: 0 1 240px; color: #E8EBED; font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; overflow-wrap: anywhere">gopro-max-video-tools</a><span style="flex: 999 1 300px; font-size: 16px; color: #C3CAD0">Scripts for working with GoPro Max video on Linux.</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.06em; color: #9BA5AE">SHELL</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px solid #2A3138"><a href="https://github.com/devclef/shoebox" style="flex: 0 1 240px; color: #E8EBED; font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; overflow-wrap: anywhere">shoebox</a><span style="flex: 999 1 300px; font-size: 16px; color: #C3CAD0">[ONE-LINE DESCRIPTION]</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.06em; color: #9BA5AE">RUST</span></div>
+</div>
+</section>
+
+<footer style="display: flex; flex-direction: column; gap: 16px; padding-top: 12px; font-size: 14px; color: #9BA5AE">
+<svg aria-hidden="true" width="100%" height="25" preserveAspectRatio="none" viewBox="0 0 100 25" style="display: block"><path d="M0 .5H100M0 6.5H100M0 12.5H100M0 18.5H100M0 24.5H100" stroke="#E5B95C" stroke-opacity=".45" stroke-width="1" vector-effect="non-scaling-stroke"></path></svg>
+<span>© 2026 Jacob Morgan · Built with Zola</span>
+</footer>
+</main>
+
+</div>
+</div>
+</body>
+</html>

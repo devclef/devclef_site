@@ -1,0 +1,29 @@
+# Paths this site has published. Every build must still serve each one.
+# Checked by scripts/check_urls.py from scripts/check.sh. Add a line per new post.
+/
+/code/
+/code/clientserver-python-scripts/
+/code/onconnect-monitoradjust-system-configuration-based-on-network/
+/code/onconnect-updated-to-handle-additional-trigger/
+/code/raspberry-pi-project/
+/operations/
+/operations/add-wpa-supplicant-to-systemd/
+/operations/configuring-irssi/
+/operations/dogecoin-mining-pool-dopeys-pool/
+/operations/elasticsearch-snapshot/
+/operations/garmin-elk/
+/operations/hello-world/
+/operations/logstash-filter-alert/
+/operations/logstash-filter-merge/
+/operations/logstash-learnings/
+/operations/logstash-rabbitmq-tuning/
+/operations/ns2-dedicated-server-linux/
+/operations/one-usb-drive-two-partitions-much-useful/
+/operations/psg/
+/operations/spell-check/
+/operations/unlimited-bash-history/
+/operations/varnish/
+/operations/wireshark-fun/
+/reef-tank/
+/tuba/
+/tuba/tuba-trainer/

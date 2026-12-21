@@ -1,0 +1,45 @@
+{
+  "_comment": "Path ownership per role agent, read by the pr-policy check, the dispatcher and tools/project.py in devclef/oompah. Paths no role owns are owner-only: an agent PR that touches them fails the policy check.",
+  "shared": [
+    "README.md"
+  ],
+  "roles": {
+    "dev": [
+      "config.toml",
+      "config.next.toml",
+      "content/**",
+      "templates/**",
+      "themes/**",
+      ".gitmodules",
+      "static/**",
+      "sass/**",
+      "data/**",
+      "tools/**",
+      "tests/**"
+    ],
+    "spec-author": [
+      ".kiro/specs/**"
+    ]
+  },
+  "descriptions": {
+    "dev": "devclef_site engineer: the Zola site behind devclef.com. Templates, styles, content front matter, data files, the authoring tools and their tests.",
+    "qa": "devclef_site independent reviewer: checks a PR against its ticket, CLAUDE.md and design/README.md, writes .qa/verdict.json.",
+    "spec-author": "devclef_site spec author: turns a feature request into requirements.md, design.md and tasks.md under .kiro/specs/. Writes no code."
+  },
+  "shell": [
+    "bash scripts/zola.sh *",
+    "python3 *"
+  ],
+  "owner_only": [
+    "design/**",
+    "scripts/**",
+    "Dockerfile",
+    ".dockerignore",
+    ".gitignore"
+  ],
+  "exclude_from_size": [
+    ".kiro/specs/**",
+    "static/fonts/**"
+  ],
+  "max_changed_lines": 1500
+}

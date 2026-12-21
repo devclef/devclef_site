@@ -1,0 +1,21 @@
+# The Projects list on the home page, in this order.
+# One [[project]] per entry: name and url are required; description and
+# language are optional and are left out of the page when missing.
+
+[[project]]
+name = "slackwatch"
+description = "Watches your deployed containers and tells you when a new version is out."
+language = "Rust"
+url = "https://github.com/devclef/slackwatch"
+
+[[project]]
+name = "Tuba Trainer"
+description = "Fingering practice for B♭, E♭ and C tubas, right in the browser."
+language = "JavaScript"
+url = "https://slackspace.io/tuba/"
+
+[[project]]
+name = "gopro-max-video-tools"
+description = "Scripts for working with GoPro Max video on Linux."
+language = "Shell"
+url = "https://github.com/devclef/gopro-max-video-tools"

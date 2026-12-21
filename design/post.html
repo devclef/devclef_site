@@ -1,0 +1,99 @@
+<!doctype html>
+<!--
+  Design reference for devclef.com, direction "Night". Not a template.
+  The inline styles are here so every value can be read off the page; the real
+  site uses templates and one stylesheet built on the tokens in design/README.md.
+  Where this page and design/README.md disagree, README.md wins.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>DevClef: post (design reference)</title>
+<style>
+@font-face{font-family:"Inter";src:url("../static/fonts/inter-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url("../static/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../static/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");font-weight:100 800;font-display:swap}
+body{margin:0;background:#0F1317}
+a{color:#E5B95C;text-decoration:none}
+a:hover{color:#F3D48E;text-decoration:underline}
+</style>
+</head>
+<body>
+<div style="background: #0F1317; color: #E8EBED; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.6">
+<div style="max-width: 1180px; margin: 0 auto; padding: 48px 32px 56px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 48px 72px; align-items: flex-start">
+
+<aside style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; color: #E8EBED; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px; letter-spacing: -0.015em">
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 26 26" fill="none"><circle cx="7" cy="10" r="2.4" fill="#E5B95C"></circle><path d="M7 10C7 4.5 17 3.5 17 10.5C17 16.5 11 20.5 4.5 23" stroke="#E5B95C" stroke-width="2.4" stroke-linecap="round"></path><circle cx="22" cy="7.5" r="1.6" fill="#E8EBED"></circle><circle cx="22" cy="13.5" r="1.6" fill="#E8EBED"></circle></svg>
+devclef
+</a>
+<svg aria-hidden="true" width="100%" height="25" preserveAspectRatio="none" viewBox="0 0 100 25" style="display: block"><path d="M0 .5H100M0 6.5H100M0 12.5H100M0 18.5H100M0 24.5H100" stroke="#E5B95C" stroke-opacity=".45" stroke-width="1" vector-effect="non-scaling-stroke"></path></svg>
+<p style="margin: 0; font-size: 16px; color: #C3CAD0">Jacob Morgan in Stockholm. Rust tools, infrastructure notes, aquarium automation and E♭ tuba practice.</p>
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px; margin: 0 -12px; font-weight: 500">
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; background: #1C2228; color: #E5B95C">Writing</a>
+<a href="#projects" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E8EBED">Projects</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E8EBED">About</a>
+<a href="https://github.com/devclef" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E8EBED">GitHub</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #E8EBED">RSS</a>
+</nav>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid #2A3138; border-radius: 12px; background: #151A1F">
+<h2 style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: #9BA5AE">NOW · [DATE]</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5">[WHAT YOU ARE BUILDING, PRACTISING OR GROWING RIGHT NOW]</p>
+</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 36px">
+<article style="max-width: 720px; display: flex; flex-direction: column; gap: 22px; font-size: 18px; line-height: 1.65">
+<a href="home.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600">← All writing</a>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE"><span>2016-02-13</span><span style="display: inline-flex; align-items: center; gap: 7px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5CC8BE"></span>Operations</span><span>5 min read</span></div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(36px, 4.6vw, 52px); line-height: 1.06; letter-spacing: -0.025em">Garmin + ELK Fun</h1>
+
+<div style="display: flex; gap: 14px; align-items: flex-start; background: #1F1B10; border: 1px solid #5C4A1E; border-radius: 10px; padding: 14px 18px; font-size: 15px; line-height: 1.5; color: #EAD9A8">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" style="flex: none; margin-top: 1px"><rect x="2.5" y="3.5" width="15" height="4" rx="1" stroke="#E5B95C" stroke-width="1.5"></rect><path d="M4 7.5V15.5C4 16.05 4.45 16.5 5 16.5H15C15.55 16.5 16 16.05 16 15.5V7.5M8 11H12" stroke="#E5B95C" stroke-width="1.5" stroke-linecap="round"></path></svg>
+<span><strong style="font-weight: 600; color: #F3D48E">From the archive.</strong> Written in 2016. Tools and versions have moved on, so treat the details as a snapshot.</span>
+</div>
+
+<p style="margin: 0">The quality of reports on garmin connect is disappointing to say the least. Some things I wanted:</p>
+<ul style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px">
+<li>Daily/Weekly over time. Garmin has fixed presets. At 6 months or a year, you only get monthly counts.</li>
+<li>Control the date range.</li>
+<li>Exclude my commute rides. It skews the averages.</li>
+<li>It would be fun to do.</li>
+</ul>
+<p style="margin: 0">Unfortunately Garmin charges(!) to use their API. The simplest method for data I found was to manually export from garmin connect. This gave me a bunch of <code style="font-family: 'JetBrains Mono', monospace; font-size: 0.86em; background: #1C2228; border: 1px solid #2A3138; padding: 1px 6px; border-radius: 4px">.csv</code> files to work with.</p>
+
+<h2 style="margin: 14px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px; letter-spacing: -0.015em">A section heading</h2>
+<p style="margin: 0">I ended up writing a python parser. The current version of the parser is <a href="https://github.com/jpyth/garmin-elk/blob/master/garmin.py" style="text-decoration: underline; text-underline-offset: 3px">here</a>. It's rough, but works.</p>
+
+<figure style="margin: 4px 0; border-radius: 10px; overflow: hidden; background: #151A1F; border: 1px solid #2A3138">
+<figcaption style="display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 18px; min-height: 44px; border-bottom: 1px solid #2A3138; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9BA5AE"><span>bash</span><button type="button" style="min-height: 36px; padding: 0 12px; border: 1px solid #3A434A; border-radius: 6px; background: transparent; color: #E8EBED; font-family: inherit; font-size: 12px; cursor: pointer">Copy</button></figcaption>
+<pre style="margin: 0; padding: 18px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.6; color: #E8EBED">Untitled,Lap Swimming,"Wed, Jun 10, 2015 4:44",18:51,"1,000 m",240,--,--,1:53 min/100 m
+Stockholm Running,Running,"Wed, Jul 15, 2015 6:43",37:20,8.07,615,28,5.0,4:37,3:18,177,194
+Stockholm Cycling,Cycling,"Thu, Jul 16, 2015 6:33",3:07,1.15,36,6,--,22.1,25.5</pre>
+</figure>
+
+<blockquote style="margin: 0; padding: 4px 0 4px 20px; border-left: 3px solid #E5B95C; color: #C3CAD0">A quoted passage looks like this.</blockquote>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-top: 22px; border-top: 1px solid #2A3138; font-size: 15px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 13px"><a href="#" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border: 1px solid #3A434A; border-radius: 6px; color: #E8EBED">#logstash</a><a href="#" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border: 1px solid #3A434A; border-radius: 6px; color: #E8EBED">#elasticsearch</a><a href="#" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border: 1px solid #3A434A; border-radius: 6px; color: #E8EBED">#garmin</a><a href="#" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border: 1px solid #3A434A; border-radius: 6px; color: #E8EBED">#python</a></div>
+<a href="#" style="display: inline-flex; align-items: center; min-height: 44px; font-weight: 600">Edit this page on GitHub →</a>
+</div>
+
+<nav aria-label="More posts" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; background: #151A1F; border: 1px solid #2A3138; border-radius: 12px; color: #E8EBED"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.06em; color: #9BA5AE">← OLDER · 2014</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 19px">RabbitMQ and Logstash</span></a>
+<a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; background: #151A1F; border: 1px solid #2A3138; border-radius: 12px; color: #E8EBED; text-align: right"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.06em; color: #9BA5AE">NEWER · 2021 →</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 19px">Tuba Trainer</span></a>
+</nav>
+</article>
+
+<footer style="display: flex; flex-direction: column; gap: 16px; padding-top: 12px; font-size: 14px; color: #9BA5AE">
+<svg aria-hidden="true" width="100%" height="25" preserveAspectRatio="none" viewBox="0 0 100 25" style="display: block"><path d="M0 .5H100M0 6.5H100M0 12.5H100M0 18.5H100M0 24.5H100" stroke="#E5B95C" stroke-opacity=".45" stroke-width="1" vector-effect="non-scaling-stroke"></path></svg>
+<span>© 2026 Jacob Morgan · Built with Zola</span>
+</footer>
+</main>
+
+</div>
+</div>
+</body>
+</html>
