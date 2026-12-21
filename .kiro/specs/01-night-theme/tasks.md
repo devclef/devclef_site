@@ -29,7 +29,7 @@
   keyboard-accessible pages that work at 360px, with visible focus,
   44px hit areas and reduced motion respected.
 
-- [ ] 1. Add the shared built-site test helper
+- [x] 1. Add the shared built-site test helper
   - Agent: `dev` · Depends on: none
   - Scope: `tests/__init__.py`, `tests/site_helpers.py`
   - Design: `design.md` headings "R13 Tests over the built site" and "Tests"; `design/README.md` has no implementation section for this helper
