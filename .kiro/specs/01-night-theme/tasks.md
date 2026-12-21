@@ -39,7 +39,7 @@
     - `python3 -m unittest discover -s tests -q` succeeds and `bash scripts/check.sh` still passes with no test module yet requiring the next theme.
   - _Requirements: R13.1, R13.2_
 
-- [ ] 2. Build the next site beside the live site
+- [x] 2. Build the next site beside the live site
   - Agent: `dev` · Depends on: 1
   - Scope: `config.next.toml`, `themes/night/theme.toml`, `themes/night/templates/`, `themes/night/static/css/night.css`, `tests/test_urls.py`
   - Design: `design.md` headings "R1 Build beside the live site", "R12 Published URLs and drafts" and "R13 Tests over the built site"; `design/README.md` heading "Layout"
