@@ -383,6 +383,18 @@ def sections():
     return result
 
 
+def topics():
+    """Return the topic sections with their front matter, in folder order."""
+    result = []
+    for topic in topic_sections():
+        data, _ = front_matter(repo_path("content") / topic / "_index.md")
+        entry = dict(data)
+        entry["name"] = topic
+        entry["slug"] = data.get("slug") or topic
+        result.append(entry)
+    return result
+
+
 def posts(topic=None):
     """List every content/<topic>/*.md post (never _index.md), sorted by source."""
     content = repo_path("content")
