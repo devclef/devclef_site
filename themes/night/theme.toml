@@ -1,0 +1,9 @@
+name = "night"
+description = "The Night theme for devclef.com"
+license = "MIT"
+homepage = "https://devclef.com"
+min_version = "0.21.0"
+
+[author]
+name = "Jacob Morgan"
+homepage = "https://devclef.com"

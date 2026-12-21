@@ -1,0 +1,43 @@
+/*
+ * Night layout.
+ *
+ * Only the dimensions and responsive structure from the Layout section of
+ * design/README.md. Colours, type and component styles arrive with their
+ * own tasks.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px 32px 56px;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 72px;
+}
+
+.sidebar,
+.main {
+  min-width: 0;
+}
+
+.main {
+  max-width: 100%;
+}
+
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 20px;
+  }
+}
