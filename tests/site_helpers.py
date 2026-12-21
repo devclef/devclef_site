@@ -194,11 +194,6 @@ def parse_html(text):
     return builder.root
 
 
-def document_text(node):
-    """Return all descendant text of a node."""
-    return node.text
-
-
 def parse_xml(text):
     """Parse XML (Atom) text with ElementTree and return a wrapper element."""
     try:
