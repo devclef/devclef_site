@@ -1,0 +1,171 @@
+"""Tests for tools/new_post.py, run against a temporary fixture repository."""
+import datetime
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+TOOL = Path(__file__).resolve().parent.parent / "tools" / "new_post.py"
+
+RUNNER = (
+    "import datetime, sys\n"
+    "sys.path.insert(0, sys.argv[1])\n"
+    "import new_post\n"
+    "sys.exit(new_post.main(sys.argv[2:], today=datetime.date(2031, 2, 3)))\n"
+)
+
+
+def make_repo():
+    """Return (tempdir object, repo path) with tools/new_post.py and content/code."""
+    tmp = tempfile.TemporaryDirectory()
+    repo = Path(tmp.name) / "repo"
+    (repo / "tools").mkdir(parents=True)
+    (repo / "content" / "code").mkdir(parents=True)
+    shutil.copy(TOOL, repo / "tools" / "new_post.py")
+    return tmp, repo
+
+
+def run_tool(repo, *args):
+    elsewhere = tempfile.TemporaryDirectory()
+    try:
+        return subprocess.run(
+            [sys.executable, str(repo / "tools" / "new_post.py"), *args],
+            cwd=elsewhere.name, capture_output=True, text=True,
+        )
+    finally:
+        elsewhere.cleanup()
+
+
+def run_with_clock(repo, *args):
+    elsewhere = tempfile.TemporaryDirectory()
+    try:
+        return subprocess.run(
+            [sys.executable, "-c", RUNNER, str(repo / "tools"), *args],
+            cwd=elsewhere.name, capture_output=True, text=True,
+        )
+    finally:
+        elsewhere.cleanup()
+
+
+def front_matter(path):
+    text = Path(path).read_text(encoding="utf-8")
+    assert text.startswith("+++\n")
+    head, sep, body = text[4:].partition("+++\n")
+    assert sep
+    return tomllib.loads(head), body
+
+
+def snapshot(repo):
+    return {
+        str(p.relative_to(repo)): p.read_bytes() if p.is_file() else None
+        for p in sorted(repo.rglob("*"))
+    }
+
+
+class NewPostTest(unittest.TestCase):
+    def setUp(self):
+        tmp, self.repo = make_repo()
+        self.addCleanup(tmp.cleanup)
+
+    def post(self, topic="code", slug="hello"):
+        return self.repo / "content" / topic / (slug + ".md")
+
+    def assert_fails_clean(self, *args):
+        before = snapshot(self.repo)
+        r = run_tool(self.repo, *args)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "")
+        self.assertNotEqual(r.stderr, "")
+        self.assertEqual(snapshot(self.repo), before)
+        return r
+
+    def test_success_writes_one_post_and_prints_relative_path(self):
+        before = set(snapshot(self.repo))
+        r = run_tool(self.repo, "Hello", "code", "--date", "2030-01-02")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, "content/code/hello.md\n")
+        self.assertEqual(r.stderr, "")
+        self.assertEqual(set(snapshot(self.repo)) - before, {"content/code/hello.md"})
+
+    def test_post_front_matter_exact_keys_types_and_empty_body(self):
+        run_tool(self.repo, "Hello", "code", "--date", "2030-01-02")
+        fm, body = front_matter(self.post())
+        self.assertEqual(set(fm), {"title", "date", "slug", "draft", "taxonomies", "extra"})
+        self.assertEqual(fm["title"], "Hello")
+        self.assertEqual(fm["date"], datetime.date(2030, 1, 2))
+        self.assertEqual(fm["slug"], "hello")
+        self.assertIs(fm["draft"], True)
+        self.assertEqual(fm["taxonomies"], {"tags": []})
+        self.assertEqual(fm["extra"], {"evergreen": False})
+        self.assertEqual(body, "")
+
+    def test_title_escaping_round_trips_through_tomllib(self):
+        title = 'Say "hi" \\ back\tslash café ☃'
+        r = run_tool(self.repo, title, "code", "--slug", "esc", "--date", "2030-01-02")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        fm, _ = front_matter(self.post(slug="esc"))
+        self.assertEqual(fm["title"], title)
+
+    def test_derived_slug_uses_ascii_words(self):
+        r = run_tool(self.repo, "  Café: Reef & Tank -- v2!  ", "code", "--date", "2030-01-02")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, "content/code/cafe-reef-tank-v2.md\n")
+        fm, _ = front_matter(self.post(slug="cafe-reef-tank-v2"))
+        self.assertEqual(fm["slug"], "cafe-reef-tank-v2")
+
+    def test_explicit_slug_is_not_rewritten(self):
+        r = run_tool(self.repo, "Whatever Title", "code", "--slug", "my-slug-2", "--date", "2030-01-02")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, "content/code/my-slug-2.md\n")
+        fm, _ = front_matter(self.post(slug="my-slug-2"))
+        self.assertEqual(fm["slug"], "my-slug-2")
+        self.assert_fails_clean("Whatever", "code", "--slug", "My Slug")
+
+    def test_empty_or_invalid_slug_fails_without_output(self):
+        self.assert_fails_clean("!!!", "code", "--date", "2030-01-02")
+        self.assert_fails_clean("Hello", "code", "--slug", "")
+        self.assert_fails_clean("Hello", "code", "--slug", "Bad_Slug")
+        self.assert_fails_clean("Hello", "code", "--slug", "-lead")
+        self.assert_fails_clean("Hello", "code", "--slug", "../evil")
+
+    def test_default_date_uses_injected_local_day(self):
+        r = run_with_clock(self.repo, "Hello", "code")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        fm, _ = front_matter(self.post())
+        self.assertEqual(fm["date"], datetime.date(2031, 2, 3))
+
+    def test_omitted_date_is_an_unquoted_toml_date(self):
+        r = run_with_clock(self.repo, "Hello", "code")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        lines = self.post().read_text(encoding="utf-8").splitlines()
+        self.assertIn("date = 2031-02-03", lines)
+
+    def test_explicit_date_controls_front_matter_only(self):
+        r = run_with_clock(self.repo, "Hello", "code", "--date", "2029-12-31")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, "content/code/hello.md\n")
+        fm, _ = front_matter(self.post())
+        self.assertEqual(fm["date"], datetime.date(2029, 12, 31))
+
+    def test_invalid_dates_fail_without_output(self):
+        for bad in ("2030-02-30", "2030-13-01", "2030-1-2", "20300102", "tomorrow", "", "2030-01-02T10:00:00"):
+            with self.subTest(date=bad):
+                self.assert_fails_clean("Hello", "code", "--date", bad)
+
+    def test_missing_or_invalid_arguments_fail_on_stderr(self):
+        self.assert_fails_clean()
+        self.assert_fails_clean("Hello")
+        self.assert_fails_clean("", "code")
+        self.assert_fails_clean("Hello", "nope")
+        self.assert_fails_clean("Hello", "Bad/Topic")
+        self.assert_fails_clean("Hello", "code", "--bogus", "x")
+        self.assert_fails_clean("Hello", "code", "extra")
+        run_tool(self.repo, "Hello", "code", "--date", "2030-01-02")
+        self.assert_fails_clean("Hello", "code", "--date", "2030-01-02")
+
+
+if __name__ == "__main__":
+    unittest.main()
