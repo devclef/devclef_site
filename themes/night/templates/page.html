@@ -1,13 +1,25 @@
 {% extends "base.html" %}
+{% import "macros/site.html" as site %}
 
 {% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
 {% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
 
 {% block content %}
+  {%- set topic_slug = page.relative_path | split(pat="/") | first -%}
+  {%- set topic = get_section(path=topic_slug ~ "/_index.md") %}
   <article class="post">
+    <a class="back-link" href="/">← All writing</a>
+    <p class="post-meta">
+      {%- if page.date %}<time datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%Y-%m-%d") }}</time>{% endif %}
+      <a class="post-topic" href="{{ topic.permalink }}">{{ site::topic_dot(topic=topic_slug) }}{{ topic.title }}</a>
+      <span>{{ page.reading_time }} min read</span>
+    </p>
     <h1>{{ page.title }}</h1>
-    <div class="post-body">
+    {#- ARCHIVE SLOT: the archive note is filled by a later task. -#}
+    <div class="post-body prose">
       {{ page.content | safe }}
     </div>
+    {#- TAGS/EDIT SLOT: the tags and Edit row is filled by a later task. -#}
+    {#- OLDER/NEWER SLOT: the Older and Newer cards are filled by a later task. -#}
   </article>
 {% endblock content %}
