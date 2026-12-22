@@ -113,7 +113,7 @@
     - `tests/test_shell.py` passes all shell, token, font, favicon, sidebar, current-navigation, Now, footer, baseline-head, focus/motion/hit-area, responsive and contrast tests; `tests/test_feed_metadata.py` adds passing `test_atom_discovery_and_rss_link`; `bash scripts/check.sh` passes.
   - _Requirements: R2.1, R2.2, R2.3, R2.4, R2.5, R2.6, R2.7, R9.1, R9.5, R10.1, R10.2, R10.3, R10.4, R13.10_
 
-- [ ] 9. Build the post page, meta and prose
+- [x] 9. Build the post page, meta and prose
   - Agent: `dev` · Depends on: 8
   - Scope: `themes/night/templates/page.html`, `themes/night/static/css/night.css`, `tests/test_posts.py`
   - Design: `design.md` headings "R5 Post pages" and "Tests"; `design/README.md` heading "Post — see `post.html`"
