@@ -45,6 +45,41 @@ def _name_max(folder):
         return 255
 
 
+def discover_topics():
+    """Return the sorted names of the immediate content/ child topics.
+
+    A topic is a real child directory containing a real ``_index.md``. The
+    root ``content/_index.md`` is the home page, not a topic. Symbolic links
+    are skipped so a link cannot redirect a post outside ``content/``.
+    """
+    content = ROOT / "content"
+    topics = []
+    try:
+        entries = list(os.scandir(content))
+    except FileNotFoundError:
+        return topics
+    for entry in entries:
+        try:
+            if entry.is_symlink() or not entry.is_dir(follow_symlinks=False):
+                continue
+            index = content / entry.name / "_index.md"
+            if index.is_symlink() or not index.is_file():
+                continue
+        except OSError:
+            continue
+        topics.append(entry.name)
+    return sorted(topics)
+
+
+def _unknown_topic(topic, topics):
+    listing = ", ".join(topics) if topics else "(none)"
+    return (
+        "unknown topic: %s\n"
+        "available topics: %s\n"
+        "use --new-topic to create a new topic" % (topic, listing)
+    )
+
+
 class _Parser(argparse.ArgumentParser):
     def error(self, message):
         raise Fail(message)
@@ -79,8 +114,11 @@ def _run(argv, today):
             day = day.date()
 
     folder = ROOT / "content" / args.topic
-    if not folder.is_dir():
-        raise Fail("no such topic folder: content/%s" % args.topic)
+    topics = discover_topics()
+    if args.topic not in topics:
+        raise Fail(_unknown_topic(args.topic, topics))
+    if folder.is_symlink() or not folder.is_dir():
+        raise Fail("invalid topic folder: content/%s" % args.topic)
     filename = slug + ".md"
     if len(filename.encode("utf-8")) > _name_max(folder):
         raise Fail("empty or malformed slug: %r (use --slug)" % slug)

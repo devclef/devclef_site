@@ -20,11 +20,27 @@ RUNNER = (
 
 
 def make_repo():
-    """Return (tempdir object, repo path) with tools/new_post.py and content/code."""
+    """Return (tempdir object, repo path) with tools/new_post.py and topic indexes.
+
+    The fixture has a root home page, the four real topic names, and a stray
+    directory without ``_index.md``. The home page and stray directory are
+    not topics.
+    """
     tmp = tempfile.TemporaryDirectory()
     repo = Path(tmp.name) / "repo"
     (repo / "tools").mkdir(parents=True)
-    (repo / "content" / "code").mkdir(parents=True)
+    content = repo / "content"
+    content.mkdir()
+    (content / "_index.md").write_text(
+        '+++\ntitle = "Fake Home"\n+++\n', encoding="utf-8"
+    )
+    for topic in ("code", "operations", "reef-tank", "tuba"):
+        folder = content / topic
+        folder.mkdir()
+        (folder / "_index.md").write_text(
+            '+++\ntitle = "Fake %s"\n+++\n' % topic, encoding="utf-8"
+        )
+    (content / "stray").mkdir()
     shutil.copy(TOOL, repo / "tools" / "new_post.py")
     return tmp, repo
 
@@ -140,6 +156,34 @@ class NewPostTest(unittest.TestCase):
         fm, _ = front_matter(self.post(slug="my-slug-2"))
         self.assertEqual(fm["slug"], "my-slug-2")
         self.assert_fails_clean("Whatever", "code", "--slug", "My Slug")
+
+    def test_unknown_topic_lists_sorted_topics_and_hint(self):
+        r = self.assert_fails_clean("Hello", "nope", "--date", "2030-01-02")
+        self.assertIn(
+            "available topics: code, operations, reef-tank, tuba", r.stderr
+        )
+        self.assertIn("use --new-topic to create a new topic", r.stderr)
+        self.assertNotIn("Fake Home", r.stderr)
+        self.assertNotIn("stray", r.stderr)
+        for topic in ("code", "operations", "reef-tank", "tuba"):
+            self.assertEqual(r.stderr.count(topic), 1)
+
+    def test_symlinked_topic_directory_is_not_discovered(self):
+        outside = self.repo.parent / "outside"
+        outside.mkdir()
+        (outside / "_index.md").write_text(
+            '+++\ntitle = "Fake Outside"\n+++\n', encoding="utf-8"
+        )
+        os.symlink(
+            outside,
+            self.repo / "content" / "linked",
+            target_is_directory=True,
+        )
+        r = self.assert_fails_clean("Hello", "linked", "--date", "2030-01-02")
+        self.assertIn(
+            "available topics: code, operations, reef-tank, tuba", r.stderr
+        )
+        self.assertEqual(sorted(p.name for p in outside.iterdir()), ["_index.md"])
 
     def test_overlong_slug_filename_fails_without_output(self):
         name_max = os.pathconf(self.repo / "content" / "code", "PC_NAME_MAX")
