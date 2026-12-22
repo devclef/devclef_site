@@ -270,6 +270,38 @@ See `design/README.md`, "Post — see `post.html`", item 7 for the Night post's
 `Edit this page on GitHub →` link and its use of
 `content/<path of the file>`.
 
+### Authoring rules
+
+Keep the site self-contained and its content factual:
+
+- **No third-party requests.** Do not add a CDN, web-font service, analytics,
+  embed, or other external request. Serve assets from this repository; the
+  fonts live in `static/fonts/`.
+- **No extra build tooling.** Zola is the only build step. Do not add Node, a
+  bundler, or a package manager. Styles are plain CSS or Zola's Sass.
+- **Standard-library Python only.** Authoring tools in `tools/` and tests in
+  `tests/` use Python's standard library, with no package install.
+- **No invented content.** Do not make up a bio, summary, project description,
+  date, or post body. If a fact is missing, leave the field out so the
+  template hides that part, and note the omission in the change.
+- **Published URLs stay permanent.** `scripts/urls.txt` records the paths the
+  site has published, and `bash scripts/check.sh` fails if a build stops
+  serving one. Keep a post's topic folder and `slug` after publication, and
+  never reuse an old URL for different content.
+
+The Night post anatomy in `design/README.md`, "Post — see `post.html`", item 4,
+describes the archive note for an ordinary post older than
+`config.extra.archive_after_years`. The threshold defaults to five years when
+the key is absent. If the post's details remain current, change its generated
+`[extra] evergreen = false` to `true` to suppress the note:
+
+```toml
+[extra]
+evergreen = true
+```
+
+`false` is the generated default, so the normal archive rule stays active.
+
 ## Build and run with Docker
 Build the image:
 
