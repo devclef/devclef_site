@@ -97,9 +97,86 @@ def topic_document(topic):
 
 
 def write_exclusive(path, data):
-    """Create one file exclusively and write bytes, never replacing it."""
-    with open(path, "xb") as f:
-        f.write(data)
+    """Create one file exclusively and write bytes, never replacing it.
+
+    ``"xb"`` is ``O_WRONLY | O_CREAT | O_EXCL`` with mode ``0o666``: an
+    existing path, including a symbolic link, fails instead of being
+    truncated. Once the exclusive open succeeds the invocation owns the
+    path, so a write error removes only that new file.
+    """
+    created = False
+    try:
+        with open(path, "xb") as f:
+            created = True
+            f.write(data)
+    except OSError:
+        if created:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+        raise
+
+
+def _remove_created_file(path):
+    """Remove a path this invocation created, leaving anything else alone."""
+    try:
+        os.unlink(path)
+    except OSError:
+        pass
+
+
+def _remove_created_dir(path):
+    """Remove a directory this invocation created, never recursively."""
+    try:
+        os.rmdir(path)
+    except OSError:
+        # A foreign file may have appeared; it is not ours to delete.
+        pass
+
+
+def create_post(topic, slug, post_data, index_data, new_topic, writer=write_exclusive):
+    """Create a new topic's index and/or post with ordered rollback.
+
+    Ownership is recorded only after each exclusive create succeeds, and
+    cleanup runs in reverse order over just those recorded paths.
+    """
+    content = ROOT / "content"
+    folder = content / topic
+    index = folder / "_index.md"
+    target = folder / (slug + ".md")
+    created_topic = False
+    created_index = False
+    created_post = False
+    try:
+        if new_topic:
+            folder.mkdir()
+            created_topic = True
+            try:
+                writer(index, index_data)
+            except FileExistsError:
+                raise Fail(
+                    "already exists: content/%s/_index.md "
+                    "(choose another topic name or omit --new-topic)" % topic
+                )
+            created_index = True
+        try:
+            writer(target, post_data)
+        except FileExistsError:
+            raise Fail(
+                "already exists: content/%s/%s.md "
+                "(use --slug to choose another)" % (topic, slug)
+            )
+        created_post = True
+    except BaseException:
+        if created_post:
+            _remove_created_file(target)
+        if created_index:
+            _remove_created_file(index)
+        if created_topic:
+            _remove_created_dir(folder)
+        raise
+    return "content/%s/%s.md" % (topic, slug)
 
 
 class _Parser(argparse.ArgumentParser):
@@ -107,7 +184,7 @@ class _Parser(argparse.ArgumentParser):
         raise Fail(message)
 
 
-def _run(argv, today):
+def _run(argv, today, writer=write_exclusive):
     p = _Parser(prog="new_post.py", add_help=False)
     p.add_argument("title")
     p.add_argument("topic")
@@ -190,17 +267,15 @@ def _run(argv, today):
     post_data = text.encode("utf-8")
     index_data = topic_document(args.topic).encode("utf-8") if args.new_topic else None
 
-    if args.new_topic:
-        folder.mkdir()
-        write_exclusive(index, index_data)
-    write_exclusive(target, post_data)
-    return "content/%s/%s.md" % (args.topic, slug)
+    return create_post(
+        args.topic, slug, post_data, index_data, args.new_topic, writer
+    )
 
 
-def main(argv=None, today=None):
+def main(argv=None, today=None, writer=write_exclusive):
     argv = sys.argv[1:] if argv is None else list(argv)
     try:
-        rel = _run(argv, today)
+        rel = _run(argv, today, writer)
     except Fail as e:
         sys.stderr.write("new_post: %s\n" % e)
         return 2

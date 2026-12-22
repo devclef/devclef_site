@@ -2,6 +2,7 @@
 import datetime
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -16,6 +17,54 @@ RUNNER = (
     "sys.path.insert(0, sys.argv[1])\n"
     "import new_post\n"
     "sys.exit(new_post.main(sys.argv[2:], today=datetime.date(2031, 2, 3)))\n"
+)
+
+INDEX_COLLISION_RUNNER = (
+    "import datetime, os, sys\n"
+    "sys.path.insert(0, sys.argv[1])\n"
+    "import new_post\n"
+    "def collide_index(path, data):\n"
+    "    if os.path.basename(path) == '_index.md':\n"
+    "        with open(path, 'xb') as f:\n"
+    "            f.write(b'foreign index\\n')\n"
+    "        os.chmod(path, 0o640)\n"
+    "        os.utime(path, (123456789, 123456789))\n"
+    "    return new_post.write_exclusive(path, data)\n"
+    "sys.exit(new_post.main(sys.argv[2:], today=datetime.date(2031, 2, 3),\n"
+    "                        writer=collide_index))\n"
+)
+
+FAIL_AFTER_INDEX_RUNNER = (
+    "import datetime, os, sys\n"
+    "sys.path.insert(0, sys.argv[1])\n"
+    "import new_post\n"
+    "def fail_after_index(path, data):\n"
+    "    if os.path.basename(path) == '_index.md':\n"
+    "        return new_post.write_exclusive(path, data)\n"
+    "    raise OSError('simulated post failure: %s' % path)\n"
+    "sys.exit(new_post.main(sys.argv[2:], today=datetime.date(2031, 2, 3),\n"
+    "                        writer=fail_after_index))\n"
+)
+
+EXCLUSIVE_WRITER_RUNNER = (
+    "import os, sys\n"
+    "sys.path.insert(0, sys.argv[1])\n"
+    "import new_post\n"
+    "def state(path):\n"
+    "    st = os.lstat(path)\n"
+    "    return '%o %d %d' % (st.st_mode, st.st_mtime_ns, st.st_size)\n"
+    "path = sys.argv[2]\n"
+    "new_post.write_exclusive(path, b'first\\n')\n"
+    "before = state(path)\n"
+    "try:\n"
+    "    new_post.write_exclusive(path, b'second\\n')\n"
+    "except FileExistsError:\n"
+    "    result = 'FileExistsError'\n"
+    "else:\n"
+    "    result = 'no error'\n"
+    "print(result)\n"
+    "print(before)\n"
+    "print(state(path))\n"
 )
 
 
@@ -56,15 +105,20 @@ def run_tool(repo, *args):
         elsewhere.cleanup()
 
 
-def run_with_clock(repo, *args):
+def run_harness(repo, source, *args):
+    """Run a temporary standard-library harness against the copied tool."""
     elsewhere = tempfile.TemporaryDirectory()
     try:
         return subprocess.run(
-            [sys.executable, "-c", RUNNER, str(repo / "tools"), *args],
+            [sys.executable, "-B", "-c", source, str(repo / "tools"), *args],
             cwd=elsewhere.name, capture_output=True, text=True,
         )
     finally:
         elsewhere.cleanup()
+
+
+def run_with_clock(repo, *args):
+    return run_harness(repo, RUNNER, *args)
 
 
 def front_matter(path):
@@ -258,6 +312,92 @@ class NewPostTest(unittest.TestCase):
             sorted((p.name, p.read_bytes()) for p in outside.iterdir()),
             outside_before,
         )
+
+    def test_index_collision_preserves_existing_file(self):
+        before = snapshot(self.repo)
+        before_stat = stat_state(self.repo)
+        r = run_harness(
+            self.repo, INDEX_COLLISION_RUNNER,
+            "Hello", "reef-notes", "--new-topic", "--date", "2030-01-02",
+        )
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "")
+        self.assertIn("content/reef-notes/_index.md", r.stderr)
+        self.assertIn("omit --new-topic", r.stderr)
+
+        index = self.repo / "content" / "reef-notes" / "_index.md"
+        self.assertEqual(index.read_bytes(), b"foreign index\n")
+        st = index.lstat()
+        self.assertEqual(stat.S_IMODE(st.st_mode), 0o640)
+        self.assertEqual(int(st.st_mtime), 123456789)
+        self.assertFalse(
+            (self.repo / "content" / "reef-notes" / "hello.md").exists()
+        )
+
+        after = snapshot(self.repo)
+        self.assertEqual(
+            set(after) - set(before),
+            {"content/reef-notes", "content/reef-notes/_index.md"},
+        )
+        for path, data in before.items():
+            self.assertEqual(after[path], data)
+        after_stat = stat_state(self.repo)
+        for path in before_stat:
+            if path != "content":
+                self.assertEqual(after_stat[path], before_stat[path])
+
+    def test_post_collision_preserves_existing_file(self):
+        post = self.post()
+        post.write_bytes(b"existing post\n")
+        os.chmod(post, 0o600)
+        os.utime(post, (123456789, 123456789))
+        before = snapshot(self.repo)
+        before_stat = stat_state(self.repo)
+
+        r = run_tool(self.repo, "Hello", "code", "--date", "2030-01-02")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "")
+        self.assertIn("content/code/hello.md", r.stderr)
+        self.assertIn("--slug", r.stderr)
+
+        self.assertEqual(post.read_bytes(), b"existing post\n")
+        st = post.lstat()
+        self.assertEqual(stat.S_IMODE(st.st_mode), 0o600)
+        self.assertEqual(int(st.st_mtime), 123456789)
+        self.assertEqual(snapshot(self.repo), before)
+        self.assertEqual(stat_state(self.repo), before_stat)
+
+    def test_exclusive_writer_refuses_second_create(self):
+        target = self.repo / "content" / "code" / "twice.md"
+        r = run_harness(self.repo, EXCLUSIVE_WRITER_RUNNER, str(target))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stderr, "")
+        lines = r.stdout.splitlines()
+        self.assertEqual(lines[0], "FileExistsError")
+        self.assertEqual(lines[1], lines[2])
+        self.assertEqual(target.read_bytes(), b"first\n")
+
+    def test_post_failure_rolls_back_new_topic(self):
+        before = snapshot(self.repo)
+        before_stat = stat_state(self.repo)
+        r = run_harness(
+            self.repo, FAIL_AFTER_INDEX_RUNNER,
+            "Hello", "reef-notes", "--new-topic", "--date", "2030-01-02",
+        )
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "")
+        self.assertIn("simulated post failure", r.stderr)
+
+        after = snapshot(self.repo)
+        self.assertEqual(after, before)
+        self.assertNotIn("content/reef-notes", after)
+        self.assertFalse(
+            (self.repo / "content" / "reef-notes").exists()
+        )
+        after_stat = stat_state(self.repo)
+        for path in before_stat:
+            if path != "content":
+                self.assertEqual(after_stat[path], before_stat[path])
 
     def test_symlinked_topic_directory_is_not_discovered(self):
         outside = self.repo.parent / "outside"
