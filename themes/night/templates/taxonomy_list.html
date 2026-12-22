@@ -1,14 +1,26 @@
 {% extends "base.html" %}
 
+{% set current_nav = "writing" %}
+
+{% block nav_writing %} aria-current="page"{% endblock nav_writing %}
+
 {% block title %}Tags | {{ config.title }}{% endblock title %}
 
 {% block content %}
   <h1>Tags</h1>
-  {% if terms %}
-    <ul>
-      {% for term in terms %}
-        <li><a href="{{ term.permalink }}">{{ term.name }}</a></li>
-      {% endfor %}
-    </ul>
+  {%- set_global listed = [] -%}
+  {%- for term in terms | sort(attribute="name") -%}
+    {%- set published = term.pages | filter(attribute="draft", value=false) -%}
+    {%- if published | length > 0 -%}
+      {%- set_global listed = listed | concat(with=[term]) -%}
+    {%- endif -%}
+  {%- endfor %}
+  {% if listed | length > 0 %}
+  <div class="tag-index">
+    {%- for term in listed %}
+      {%- set count = term.pages | filter(attribute="draft", value=false) | length %}
+      <a class="tag-term" href="{{ get_taxonomy_url(kind='tags', name=term.name) }}">#{{ term.name }} <span class="tag-count">{{ count }}</span></a>
+    {%- endfor %}
+  </div>
   {% endif %}
 {% endblock content %}
