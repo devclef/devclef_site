@@ -4,8 +4,10 @@ date = 2021-11-26
 author = "Jacob Morgan"
 slug = "gcp-move"
 categories = ["Operations"]
-tags = ["gcp", "python", "serverless"]
 draft = true
+
+[taxonomies]
+tags = ["gcp", "python", "serverless"]
 +++
 
 I've rented a physical server running linux for nearly 15 years. Complete utter overkill for hosting this website. 

@@ -4,6 +4,8 @@ date = 2014-09-14
 author = "Jacob Morgan"
 slug = "logstash-rabbitmq-tuning"
 categories = ["Operations"]
+
+[taxonomies]
 tags = ["logstash", "rabbitmq"]
 +++
 

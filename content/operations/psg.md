@@ -4,6 +4,8 @@ date = 2013-03-27
 author = "Jacob Morgan"
 slug = "psg"
 categories = ["Operations"]
+
+[taxonomies]
 tags = ["configuration"]
 +++
 

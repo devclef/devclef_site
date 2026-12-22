@@ -3,8 +3,10 @@ title = "Starting Wireless On Boot With systemd"
 date = "2013-03-27"
 Author = "Jacob Morgan"
 Category = "Operations"
-Tags = "network, systemd, automation"
-Slug = "add-wpa_supplicant-to-systemd"
+slug = "add-wpa-supplicant-to-systemd"
+
+[taxonomies]
+tags = ["network", "systemd", "automation"]
 +++
 
 I didn't want to use a GUI to manage my wireless network. Majority of

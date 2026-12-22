@@ -4,6 +4,8 @@ date = 2013-07-26
 author = "Jacob Morgan"
 slug = "wireshark-fun"
 categories = ["Operations"]
+
+[taxonomies]
 tags = ["triage"]
 +++
 

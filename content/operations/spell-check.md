@@ -4,6 +4,8 @@ date = 2013-04-22
 author = "Jacob Morgan"
 slug = "spell-check"
 categories = ["Operations"]
+
+[taxonomies]
 tags = ["configuration"]
 +++
 

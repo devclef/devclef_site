@@ -4,8 +4,10 @@ date = 2014-06-29
 author = "Jacob Morgan"
 slug = "varnish"
 categories = ["Operations"]
-tags = ["varnish", "pelican", "fedora"]
 description = "Varnish and Pelican migration fun!"
+
+[taxonomies]
+tags = ["varnish", "pelican", "fedora"]
 +++
 
 I decided to move off wordpress. A couple former colleagues used Pelican and I've always wanted to try it. Also took this chance to configure varnish infront of all my sites. I've been over deployments of varnish, but this is my first time deploying it for personal use. I used my friend [Scott's](http://codetwit.com/varnish-setup.html) writeup on varnish as a base. There are a few differences on Fedora though, such as systemd being configured different than /etc/default method.

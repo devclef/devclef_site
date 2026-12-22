@@ -4,8 +4,10 @@ date = 2022-03-18
 author = "Jacob Morgan"
 slug = "gopro-ffmpeg-conversion"
 categories = ["Code"]
-tags = ["GoPro", "FFmpeg", "Davinci Resolve"]
 draft = true
+
+[taxonomies]
+tags = ["GoPro", "FFmpeg", "Davinci Resolve"]
 +++
 
 I purchased a GoPro Max for some snowboarding trips this year. I had done some research comparing One360 vs GoPro Max but largely it was availability in Sweden that led me to GoPro Max. I just assumed one way or another a way to use/work/edit the footage be possible on Linux. Wrong. 

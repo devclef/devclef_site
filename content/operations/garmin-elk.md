@@ -4,6 +4,8 @@ date = 2016-02-13
 author = "Jacob Morgan"
 slug = "garmin-elk"
 categories = ["Operations"]
+
+[taxonomies]
 tags = ["logstash", "elasticsearch", "garmin", "python"]
 +++
 
