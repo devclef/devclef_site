@@ -67,6 +67,8 @@ def _all_tags():
     return {t for post in helpers.posts() for t in post["tags"]}
 
 
+# The tags the site had when the tag pages were built. New posts may add tags
+# and raise counts; none of these may disappear or shrink.
 R7_2 = {
     "automation": 4, "configuration": 6, "dogecoin": 1, "elasticsearch": 5,
     "fat32": 1, "fdisk": 1, "fedora": 1, "gaming": 1, "garmin": 1,
@@ -92,7 +94,10 @@ class TagPages(unittest.TestCase):
             found.append((tag, count))
         self.assertEqual(found, list(expected.items()))
         self.assertEqual(len(R7_2), 23)
-        self.assertEqual(dict(found), R7_2)
+        counts = dict(found)
+        for tag, minimum in R7_2.items():
+            with self.subTest(tag=tag):
+                self.assertGreaterEqual(counts.get(tag, 0), minimum)
 
     def test_tag_pages_rows_and_structure(self):
         for tag in helpers.published_tags():

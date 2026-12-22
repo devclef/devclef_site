@@ -184,13 +184,13 @@ class PostPageTests(unittest.TestCase):
             any(core <= has for has in found),
             "no built post has p, ul/ol, a[href] and img together",
         )
-        # Inline code (code outside pre) is part of the ticket, but no
-        # published post uses it yet. Skip loudly instead of dropping it.
+        # Inline code (code outside pre) is part of the ticket. It may be in a
+        # different post from the image. Skip loudly when no post has any.
         if not any("code" in has for has in found):
             self.skipTest(
                 "content gap: no published post has code outside pre"
             )
-        self.assertTrue(any(core | {"code"} <= has for has in found))
+        self.assertTrue(any({"p", "code"} <= has for has in found))
 
 
 EDIT_BASE = "https://github.com/devclef/devclef_site/edit/main/content/"
@@ -298,12 +298,13 @@ class PostFootTests(unittest.TestCase):
                         target["title"],
                     )
         self.assertEqual(len(by_url), len(ordered))
-        # Boundaries.
-        tuba = _by_path("tuba/tuba_trainer.md")
-        self.assertEqual(ordered[0]["relative_path"], tuba["relative_path"])
-        _, article = _article(tuba)
-        _, older, newer = _cards(article)
+        # Boundaries. The newest post is whichever was published last.
+        _, article = _article(ordered[0])
+        _, _, newer = _cards(article)
         self.assertIsNone(newer)
+        tuba = _by_path("tuba/tuba_trainer.md")
+        _, article = _article(tuba)
+        _, older, _ = _cards(article)
         self.assertTrue(
             older.attr("href").endswith(
                 helpers.expected_url(_by_path("operations/garmin-elk.md"))
