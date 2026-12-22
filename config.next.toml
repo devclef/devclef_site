@@ -12,5 +12,6 @@ taxonomies = [
 theme = "night"
 
 [extra]
+author = "Jacob Morgan"
 bio = "Jacob Morgan in Stockholm. Rust tools, infrastructure notes, aquarium automation and E♭ tuba practice."
 archive_after_years = 5
