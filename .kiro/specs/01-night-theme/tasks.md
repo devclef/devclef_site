@@ -173,7 +173,7 @@
     - Both builds and `bash scripts/check.sh` pass.
   - _Requirements: R6.1, R6.2, R13.6_
 
-- [ ] 15. Convert the remaining Operations blocks and finish code checks
+- [x] 15. Convert the remaining Operations blocks and finish code checks
   - Agent: `dev` · Depends on: 14
   - Scope: `content/operations/ns2-dedicated-server-linux.md`, `content/operations/psg.md`, `content/operations/spell-check.md`, `content/operations/unlimited-bash-history.md`, `content/operations/wireshark-fun.md`, `tests/test_code_blocks.py`
   - Design: `design.md` headings "R6 Legacy code markers and code blocks", "R9 Feed and head metadata", "R13 Tests over the built site" and "Tests"; `design/README.md` heading "Post — see `post.html`"
