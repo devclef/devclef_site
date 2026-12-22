@@ -125,7 +125,7 @@ class PostPageTests(unittest.TestCase):
         self.assertIn("font-family", block(".prose :not(pre) > code"))
         self.assertIn("text-decoration: underline", block(".prose a"))
 
-    def test_built_posts_cover_each_prose_element(self):
+    def test_built_post_has_each_prose_element(self):
         def inside_pre(node):
             while node.parent is not None:
                 if node.parent.tag == "pre":
@@ -133,11 +133,8 @@ class PostPageTests(unittest.TestCase):
                 node = node.parent
             return False
 
-        # Inline code (code outside pre) is collected too, but no published
-        # post uses it today, so it cannot be required; its CSS is covered
-        # in test_prose_media_and_css_support.
-        wanted = {"p", "list", "link", "img"}
-        seen = set()
+        core = {"p", "list", "link", "img"}
+        found = []
         for post in helpers.published_posts():
             _, article = _article(post)
             body = article.find(class_=["post-body", "prose"])
@@ -154,10 +151,19 @@ class PostPageTests(unittest.TestCase):
                 has.add("img")
             if [c for c in body.find_all("code") if not inside_pre(c)]:
                 has.add("code")
-            seen |= has
-        self.assertEqual(
-            wanted - seen, set(), "prose elements missing from every built post"
+            found.append(has)
+        # One post must carry paragraphs, a list, a link and an image.
+        self.assertTrue(
+            any(core <= has for has in found),
+            "no built post has p, ul/ol, a[href] and img together",
         )
+        # Inline code (code outside pre) is part of the ticket, but no
+        # published post uses it yet. Skip loudly instead of dropping it.
+        if not any("code" in has for has in found):
+            self.skipTest(
+                "content gap: no published post has code outside pre"
+            )
+        self.assertTrue(any(core | {"code"} <= has for has in found))
 
 
 if __name__ == "__main__":
