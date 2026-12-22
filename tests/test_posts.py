@@ -256,8 +256,8 @@ class PostFootTests(unittest.TestCase):
                     edits[0].attr("href"), EDIT_BASE + post["relative_path"]
                 )
         for path in (
-            "operations/hello-world.md",
             "operations/garmin-elk.md",
+            "code/clientserver-python-scripts.md",
             "tuba/tuba_trainer.md",
             "operations/add-wpa_supplicant-to-systemd.md",
         ):
