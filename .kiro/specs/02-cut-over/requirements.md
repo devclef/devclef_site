@@ -44,8 +44,8 @@ other submodule is left.
 R2.3 No tracked file under `themes/` other than `themes/night/` remains.
 
 R2.4 No file of the repository, except the history of git and the specs under
-`.kiro/specs/`, names `terminus`, except where R6 says how README.md
-refers to it.
+`.kiro/specs/`, names `terminus`,
+
 
 R2.5 `bash scripts/check.sh` does not run `git submodule update`, because
 `.gitmodules` is empty or absent.
@@ -63,7 +63,7 @@ rows as before. No topic page is paginated: no `/<topic>/page/2/` is built.
 R3.3 `/reef-tank/` still shows no published post, and the topic is still not
 listed on the home page or in the navigation.
 
-R3.4 The HTML of every page built from `config.toml` after this change equals
+R3.4 The HTML of every page built from `config.toml` after this change is
 the HTML built from `config.next.toml` before it, apart from nothing: the
 build output stays the same.
 
