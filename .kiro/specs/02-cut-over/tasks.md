@@ -52,7 +52,7 @@
     - The pull request text lists the `terminus` mentions left in owner-only paths.
   - _Requirements: R2.1, R2.2, R2.3, R2.4, R2.5, R4.1_
 
-- [ ] 3. Drop paginate_by and transparent from the _index.md files
+- [x] 3. Drop paginate_by and transparent from the _index.md files
   - Agent: `dev` · Depends on: 1
   - Scope: `content/_index.md`, `content/code/_index.md`, `content/operations/_index.md`, `content/reef-tank/_index.md`, `content/tuba/_index.md`, `tests/test_topics.py`, `tests/test_cut_over.py`
   - Design: `design.md` headings "R3 Topic pages need no terminus settings", "Tests"
