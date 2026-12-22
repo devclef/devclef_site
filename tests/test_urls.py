@@ -159,6 +159,16 @@ class PublishedUrlTests(unittest.TestCase):
                         f"{url_path} does not resolve in {root}",
                     )
 
+    def test_add_wpa_public_url_is_stable(self):
+        url_path = "/operations/add-wpa-supplicant-to-systemd/"
+        self.assertIn(url_path, published_paths())
+        for root in build_roots():
+            with self.subTest(build=str(root)):
+                self.assertTrue(
+                    url_file(root, url_path).is_file(),
+                    f"{url_path} does not resolve in {root}",
+                )
+
 
 class DraftUrlTests(unittest.TestCase):
     def test_draft_urls_absent_and_unlinked(self):
