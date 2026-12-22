@@ -12,6 +12,14 @@ from pathlib import Path
 
 TOOL = Path(__file__).resolve().parent.parent / "tools" / "new_post.py"
 
+PRESERVATION_SENTINELS = {
+    "data/projects.toml": b"# fake projects\n",
+    "data/now.toml": b"# fake now\n",
+    "config.toml": b'base_url = "https://example.invalid/"\n',
+    "config.next.toml": b'theme = "fake-night"\n',
+    "scripts/urls.txt": b"/fake/\n",
+}
+
 RUNNER = (
     "import datetime, sys\n"
     "sys.path.insert(0, sys.argv[1])\n"
@@ -73,7 +81,8 @@ def make_repo():
 
     The fixture has a root home page, the four real topic names, and a stray
     directory without ``_index.md``. The home page and stray directory are
-    not topics.
+    not topics. Sentinel data, configuration, and URL files prove the command
+    leaves them alone.
     """
     tmp = tempfile.TemporaryDirectory()
     repo = Path(tmp.name) / "repo"
@@ -91,6 +100,10 @@ def make_repo():
         )
     (content / "stray").mkdir()
     shutil.copy(TOOL, repo / "tools" / "new_post.py")
+    for relative, data in PRESERVATION_SENTINELS.items():
+        path = repo / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
     return tmp, repo
 
 
@@ -165,16 +178,54 @@ class NewPostTest(unittest.TestCase):
         self.assertEqual(snapshot(self.repo), before)
         return r
 
-    def test_success_writes_one_post_and_prints_relative_path(self):
-        before = set(snapshot(self.repo))
-        r = run_tool(self.repo, "Hello", "code", "--date", "2030-01-02")
+    def run_success(self, runner, *args):
+        """Run one successful command and prove old files are untouched."""
+        before = snapshot(self.repo)
+        before_stat = stat_state(self.repo)
+        r = runner(self.repo, *args)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.stdout, "content/code/hello.md\n")
         self.assertEqual(r.stderr, "")
-        self.assertEqual(set(snapshot(self.repo)) - before, {"content/code/hello.md"})
+        after = snapshot(self.repo)
+        after_stat = stat_state(self.repo)
+        for path, data in before.items():
+            self.assertIn(path, after)
+            self.assertEqual(after[path], data, path)
+            if data is not None:
+                self.assertEqual(after_stat[path], before_stat[path], path)
+        return r, before, after
+
+    def test_success_writes_one_post_and_prints_relative_path(self):
+        r, before, after = self.run_success(
+            run_tool, "Hello", "code", "--date", "2030-01-02"
+        )
+        self.assertEqual(r.stdout, "content/code/hello.md\n")
+        self.assertEqual(set(after) - set(before), {"content/code/hello.md"})
+
+    def test_success_does_not_modify_data_configuration_or_url_files(self):
+        cases = (
+            (
+                "existing topic",
+                ("Hello", "code", "--date", "2030-01-02"),
+            ),
+            (
+                "new topic",
+                (
+                    "Hello", "reef-notes", "--new-topic",
+                    "--date", "2030-01-02",
+                ),
+            ),
+        )
+        for label, args in cases:
+            with self.subTest(case=label):
+                _, before, after = self.run_success(run_tool, *args)
+                for path, data in PRESERVATION_SENTINELS.items():
+                    self.assertEqual(before[path], data)
+                    self.assertEqual(after[path], data)
 
     def test_post_front_matter_exact_keys_types_and_empty_body(self):
-        run_tool(self.repo, "Hello", "code", "--date", "2030-01-02")
+        self.run_success(
+            run_tool, "Hello", "code", "--date", "2030-01-02"
+        )
         fm, body = front_matter(self.post())
         self.assertEqual(set(fm), {"title", "date", "slug", "draft", "taxonomies", "extra"})
         self.assertEqual(fm["title"], "Hello")
@@ -187,37 +238,43 @@ class NewPostTest(unittest.TestCase):
 
     def test_title_escaping_round_trips_through_tomllib(self):
         title = 'Say "hi" \\ back\tslash café ☃'
-        r = run_tool(self.repo, title, "code", "--slug", "esc", "--date", "2030-01-02")
-        self.assertEqual(r.returncode, 0, r.stderr)
+        self.run_success(
+            run_tool, title, "code", "--slug", "esc", "--date", "2030-01-02"
+        )
         fm, _ = front_matter(self.post(slug="esc"))
         self.assertEqual(fm["title"], title)
 
     def test_derived_slug_uses_ascii_words(self):
-        r = run_tool(self.repo, "  Café: Reef & Tank -- v2!  ", "code", "--date", "2030-01-02")
-        self.assertEqual(r.returncode, 0, r.stderr)
+        r, _, _ = self.run_success(
+            run_tool,
+            "  Café: Reef & Tank -- v2!  ", "code", "--date", "2030-01-02",
+        )
         self.assertEqual(r.stdout, "content/code/caf-reef-tank-v2.md\n")
         fm, _ = front_matter(self.post(slug="caf-reef-tank-v2"))
         self.assertEqual(fm["slug"], "caf-reef-tank-v2")
 
     def test_non_ascii_letter_between_ascii_runs_is_a_separator(self):
-        r = run_tool(self.repo, "Caféolait", "code", "--date", "2030-01-02")
-        self.assertEqual(r.returncode, 0, r.stderr)
+        r, _, _ = self.run_success(
+            run_tool, "Caféolait", "code", "--date", "2030-01-02"
+        )
         self.assertEqual(r.stdout, "content/code/caf-olait.md\n")
-        self.assertEqual(r.stderr, "")
         fm, _ = front_matter(self.post(slug="caf-olait"))
         self.assertEqual(fm["slug"], "caf-olait")
 
     def test_compatibility_prefix_is_ignored_not_folded(self):
-        r = run_tool(self.repo, "ＡＢＣHello", "code", "--date", "2030-01-02")
-        self.assertEqual(r.returncode, 0, r.stderr)
+        r, _, _ = self.run_success(
+            run_tool, "ＡＢＣHello", "code", "--date", "2030-01-02"
+        )
         self.assertEqual(r.stdout, "content/code/hello.md\n")
-        self.assertEqual(r.stderr, "")
         fm, _ = front_matter(self.post(slug="hello"))
         self.assertEqual(fm["slug"], "hello")
 
     def test_explicit_slug_is_not_rewritten(self):
-        r = run_tool(self.repo, "Whatever Title", "code", "--slug", "my-slug-2", "--date", "2030-01-02")
-        self.assertEqual(r.returncode, 0, r.stderr)
+        r, _, _ = self.run_success(
+            run_tool,
+            "Whatever Title", "code", "--slug", "my-slug-2",
+            "--date", "2030-01-02",
+        )
         self.assertEqual(r.stdout, "content/code/my-slug-2.md\n")
         fm, _ = front_matter(self.post(slug="my-slug-2"))
         self.assertEqual(fm["slug"], "my-slug-2")
@@ -235,15 +292,11 @@ class NewPostTest(unittest.TestCase):
             self.assertEqual(r.stderr.count(topic), 1)
 
     def test_new_topic_writes_exact_index_and_post(self):
-        before = snapshot(self.repo)
-        r = run_tool(
-            self.repo, "Hello", "reef-notes", "--new-topic",
-            "--date", "2030-01-02",
+        r, before, after = self.run_success(
+            run_tool,
+            "Hello", "reef-notes", "--new-topic", "--date", "2030-01-02",
         )
-        self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout, "content/reef-notes/hello.md\n")
-        self.assertEqual(r.stderr, "")
-        after = snapshot(self.repo)
         self.assertEqual(
             set(after) - set(before),
             {
@@ -436,20 +489,19 @@ class NewPostTest(unittest.TestCase):
         self.assert_fails_clean("Hello", "code", "--slug", "../evil")
 
     def test_default_date_uses_injected_local_day(self):
-        r = run_with_clock(self.repo, "Hello", "code")
-        self.assertEqual(r.returncode, 0, r.stderr)
+        self.run_success(run_with_clock, "Hello", "code")
         fm, _ = front_matter(self.post())
         self.assertEqual(fm["date"], datetime.date(2031, 2, 3))
 
     def test_omitted_date_is_an_unquoted_toml_date(self):
-        r = run_with_clock(self.repo, "Hello", "code")
-        self.assertEqual(r.returncode, 0, r.stderr)
+        self.run_success(run_with_clock, "Hello", "code")
         lines = self.post().read_text(encoding="utf-8").splitlines()
         self.assertIn("date = 2031-02-03", lines)
 
     def test_explicit_date_controls_front_matter_only(self):
-        r = run_with_clock(self.repo, "Hello", "code", "--date", "2029-12-31")
-        self.assertEqual(r.returncode, 0, r.stderr)
+        r, _, _ = self.run_success(
+            run_with_clock, "Hello", "code", "--date", "2029-12-31"
+        )
         self.assertEqual(r.stdout, "content/code/hello.md\n")
         fm, _ = front_matter(self.post())
         self.assertEqual(fm["date"], datetime.date(2029, 12, 31))
@@ -467,7 +519,9 @@ class NewPostTest(unittest.TestCase):
         self.assert_fails_clean("Hello", "Bad/Topic")
         self.assert_fails_clean("Hello", "code", "--bogus", "x")
         self.assert_fails_clean("Hello", "code", "extra")
-        run_tool(self.repo, "Hello", "code", "--date", "2030-01-02")
+        self.run_success(
+            run_tool, "Hello", "code", "--date", "2030-01-02"
+        )
         self.assert_fails_clean("Hello", "code", "--date", "2030-01-02")
 
 
