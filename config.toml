@@ -8,6 +8,8 @@ taxonomies = [
   { name = "categories" }
 ]
 theme = "terminus"
+# The About page belongs to the Night theme only; keep it out of the live build.
+ignored_content = ["**/content/about.md"]
 
 [extra]
 author = "DevClef"

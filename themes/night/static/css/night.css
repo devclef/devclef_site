@@ -435,3 +435,25 @@ body {
   color: var(--muted);
   text-transform: uppercase;
 }
+
+/* About page: design/README.md "About". A plain column, no post furniture. */
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.about h1 {
+  margin: 0;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 5vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  overflow-wrap: break-word;
+}
+
+.about-body {
+  overflow-wrap: break-word;
+  color: var(--text-soft);
+}
