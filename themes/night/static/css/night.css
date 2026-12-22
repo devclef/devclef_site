@@ -923,6 +923,127 @@ main:focus-visible {
   }
 }
 
+/* Post foot: tags, Edit link, Older / Newer cards. */
+.post-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tag-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--text-soft);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.tag-link:hover {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.post-edit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.post-edit:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.tag-link:focus-visible,
+.post-edit:focus-visible,
+.post-nav-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.post-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.post-nav-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.post-nav-card:hover {
+  border-color: var(--line-strong);
+  color: var(--accent-hover);
+}
+
+.post-nav-card.is-newer {
+  grid-column: 2;
+  text-align: right;
+}
+
+.post-nav-card.is-older {
+  grid-column: 1;
+}
+
+.post-nav-card:only-child {
+  grid-column: 1 / -1;
+}
+
+.post-nav-label {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.post-nav-title {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .post-nav {
+    grid-template-columns: 1fr;
+  }
+
+  .post-nav-card.is-newer,
+  .post-nav-card.is-older {
+    grid-column: 1;
+  }
+}
+
 /* Code and tables are the only things that scroll sideways. */
 pre,
 .table-wrap {

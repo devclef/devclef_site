@@ -71,6 +71,31 @@ class PostPageTests(unittest.TestCase):
                 self.assertLess(i_back, i_meta)
                 self.assertLess(i_meta, i_h1)
                 self.assertLess(i_h1, i_body)
+                notes_direct = [
+                    i for i, c in enumerate(kids) if c.has_class("archive-note")
+                ]
+                notes_all = article.find_all(class_="archive-note")
+                self.assertLessEqual(len(notes_direct), 1)
+                self.assertEqual(len(notes_direct), len(notes_all))
+                if notes_direct:
+                    self.assertLess(i_h1, notes_direct[0])
+                    self.assertLess(notes_direct[0], i_body)
+                after = kids[i_body + 1:]
+                self.assertGreaterEqual(len(after), 1)
+                nav_idx = [
+                    i for i, c in enumerate(after)
+                    if c.tag == "nav" and c.has_class("post-nav")
+                    and c.attr("aria-label") == "More posts"
+                ]
+                foot_idx = [
+                    i for i, c in enumerate(after)
+                    if c.has_class("post-foot")
+                ]
+                self.assertEqual(len(foot_idx), 1)
+                self.assertLess(foot_idx[0], 1 if not nav_idx else nav_idx[0])
+                if nav_idx:
+                    self.assertEqual(len(nav_idx), 1)
+                    self.assertGreater(nav_idx[0], foot_idx[0])
                 self.assertIsNotNone(topic.find(class_="topic-dot"))
 
                 h1s = article.find_all("h1")
@@ -166,6 +191,164 @@ class PostPageTests(unittest.TestCase):
                 "content gap: no published post has code outside pre"
             )
         self.assertTrue(any(core | {"code"} <= has for has in found))
+
+
+EDIT_BASE = "https://github.com/devclef/devclef_site/edit/main/content/"
+
+
+def _by_path(path):
+    for post in helpers.published_posts():
+        if post["relative_path"] == path:
+            return post
+    raise AssertionError(f"no published post {path}")
+
+
+def _ordered():
+    return helpers.order_posts(helpers.published_posts())
+
+
+def _cards(article):
+    nav = article.find("nav", class_="post-nav")
+    older = newer = None
+    if nav is not None:
+        older = nav.find("a", class_="is-older")
+        newer = nav.find("a", class_="is-newer")
+    return nav, older, newer
+
+
+class PostFootTests(unittest.TestCase):
+    def test_tag_links_and_empty_tags_container(self):
+        tagged = 0
+        for post in helpers.published_posts():
+            with self.subTest(post=post["relative_path"]):
+                _, article = _article(post)
+                wrappers = article.find_all(class_="post-tags")
+                if not post["tags"]:
+                    self.assertEqual(wrappers, [])
+                    continue
+                tagged += 1
+                self.assertEqual(len(wrappers), 1)
+                links = wrappers[0].find_all("a")
+                self.assertEqual(
+                    [a.text.strip() for a in links],
+                    ["#" + t for t in post["tags"]],
+                )
+                for a, tag in zip(links, post["tags"]):
+                    self.assertTrue(a.has_class("tag-link"))
+                    self.assertTrue(
+                        a.attr("href", "").rstrip("/").endswith("/tags/" + tag),
+                        a.attr("href"),
+                    )
+        self.assertTrue(tagged)
+        for path in ("operations/hello-world.md", "tuba/tuba_trainer.md"):
+            with self.subTest(path=path):
+                self.assertEqual(_by_path(path)["tags"], [])
+                _, article = _article(_by_path(path))
+                self.assertEqual(article.find_all(class_="post-tags"), [])
+
+    def test_edit_links_use_source_path(self):
+        for post in helpers.published_posts():
+            with self.subTest(post=post["relative_path"]):
+                _, article = _article(post)
+                edits = article.find_all("a", class_="post-edit")
+                self.assertEqual(len(edits), 1)
+                self.assertEqual(
+                    edits[0].attr("href"), EDIT_BASE + post["relative_path"]
+                )
+        for path in (
+            "operations/garmin-elk.md",
+            "code/clientserver-python-scripts.md",
+            "tuba/tuba_trainer.md",
+            "operations/add-wpa_supplicant-to-systemd.md",
+        ):
+            with self.subTest(example=path):
+                _, article = _article(_by_path(path))
+                self.assertEqual(
+                    article.find("a", class_="post-edit").attr("href"),
+                    EDIT_BASE + path,
+                )
+
+    def test_older_newer_cards_and_boundaries(self):
+        ordered = _ordered()
+        by_url = {helpers.expected_url(p): p for p in ordered}
+        for i, post in enumerate(ordered):
+            with self.subTest(post=post["relative_path"]):
+                _, article = _article(post)
+                _, older, newer = _cards(article)
+                for card, j, label in (
+                    (older, i + 1, "Older"),
+                    (newer, i - 1, "Newer"),
+                ):
+                    if j < 0 or j >= len(ordered):
+                        self.assertIsNone(card)
+                        continue
+                    self.assertIsNotNone(card)
+                    target = ordered[j]
+                    href = card.attr("href", "")
+                    self.assertTrue(
+                        href.endswith(helpers.expected_url(target)), href
+                    )
+                    self.assertIn(label, card.find(class_="post-nav-label").text)
+                    self.assertIn(
+                        str(helpers._as_date(target["date"]).year),
+                        card.find(class_="post-nav-label").text,
+                    )
+                    self.assertEqual(
+                        card.find(class_="post-nav-title").text.strip(),
+                        target["title"],
+                    )
+        self.assertEqual(len(by_url), len(ordered))
+        # Boundaries.
+        tuba = _by_path("tuba/tuba_trainer.md")
+        self.assertEqual(ordered[0]["relative_path"], tuba["relative_path"])
+        _, article = _article(tuba)
+        _, older, newer = _cards(article)
+        self.assertIsNone(newer)
+        self.assertTrue(
+            older.attr("href").endswith(
+                helpers.expected_url(_by_path("operations/garmin-elk.md"))
+            )
+        )
+        hello = _by_path("operations/hello-world.md")
+        self.assertEqual(ordered[-1]["relative_path"], hello["relative_path"])
+        _, article = _article(hello)
+        _, older, _ = _cards(article)
+        self.assertIsNone(older)
+
+    def test_equal_date_order_and_draft_exclusion(self):
+        ordered = _ordered()
+        drafts = [p for p in helpers.posts() if p["draft"]]
+        draft_urls = {helpers.expected_url(d) for d in drafts}
+        titles = {p["title"] for p in ordered}
+        same_title = [d for d in drafts if d["title"] in titles]
+        self.assertTrue(same_title, "expected a draft sharing a published title")
+        equal_pairs = 0
+        for i, post in enumerate(ordered):
+            with self.subTest(post=post["relative_path"]):
+                _, article = _article(post)
+                nav, older, newer = _cards(article)
+                own = helpers.expected_url(post)
+                for card in (older, newer):
+                    if card is None:
+                        continue
+                    href = card.attr("href", "")
+                    self.assertFalse(href.endswith(own))
+                    for url in draft_urls:
+                        if url != own:
+                            self.assertFalse(href.endswith(url), href)
+                if i + 1 < len(ordered):
+                    nxt = ordered[i + 1]
+                    if post["date"] == nxt["date"]:
+                        equal_pairs += 1
+                        self.assertLess(
+                            post["relative_path"], nxt["relative_path"]
+                        )
+                        self.assertTrue(
+                            older.attr("href").endswith(helpers.expected_url(nxt))
+                        )
+        self.assertGreater(equal_pairs, 0)
+        for d in drafts:
+            self.assertNotIn(d["relative_path"], [p["relative_path"] for p in ordered])
 
 
 # A fixed day no build can precede. A post older than this day minus the
