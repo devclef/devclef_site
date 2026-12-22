@@ -12,7 +12,7 @@ import re
 import unittest
 from html.parser import HTMLParser
 
-from tests.site_helpers import site_dir
+from tests.site_helpers import parse_html, parse_xml, site_dir
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -147,12 +147,40 @@ MIGRATION = (
         ),
     },
     {
+        "source": "content/operations/ns2-dedicated-server-linux.md",
+        "page": "operations/ns2-dedicated-server-linux/index.html",
+        "blocks": (
+            ("bash", 32, 0, "820a4357342cbfb6f6f34749cc9d7119f9ac8338060a22e43a8e0f7cb3fd52f0"),
+        ),
+    },
+    {
         "source": "content/operations/one-usb-drive-two-partitions-much-useful.md",
         "page": "operations/one-usb-drive-two-partitions-much-useful/index.html",
         "blocks": (
             ("bash", 89, 0, "03ff33d3e496de7f8525fd9dc62fb96ccbfb47f5ed6903f9f06f34c077d3508a"),
             ("bash", 30, 0, "823c6af0f336efc728e8001b11e8dd4bd0f73a14b6858ce1919e65301004ae51"),
             ("bash", 20, 0, "ea6070002f29d2f191d2531e164138c98f61255e79d92f24705d090a3c037836"),
+        ),
+    },
+    {
+        "source": "content/operations/psg.md",
+        "page": "operations/psg/index.html",
+        "blocks": (
+            ("bash", 12, 0, "4f5a278ff5b98d0e9603afe4e8d25002415a503722845ae5e9718a62eb311b53"),
+        ),
+    },
+    {
+        "source": "content/operations/spell-check.md",
+        "page": "operations/spell-check/index.html",
+        "blocks": (
+            ("bash", 28, 0, "bc10cff541d794cf2842aa5b92fb063a5138acf6424647eaa3b1970802149ecf"),
+        ),
+    },
+    {
+        "source": "content/operations/unlimited-bash-history.md",
+        "page": "operations/unlimited-bash-history/index.html",
+        "blocks": (
+            ("bash", 2, 0, "c9ebd1b76665814e46a149d0a3f8365cefa022d9ab0c042ce11e6c20829e7b81"),
         ),
     },
     {
@@ -170,6 +198,15 @@ MIGRATION = (
             ("bash", 1, 0, "89290f90b8e05eda88abed72184e8ca7911f7c58071e03c08618f6ea35805a8d"),
         ),
     },
+    {
+        "source": "content/operations/wireshark-fun.md",
+        "page": "operations/wireshark-fun/index.html",
+        "blocks": (
+            ("bash", 1, 0, "a736dc6f5a07dc38f972bd264cfd6ff193776b6f2dff0f7b3a58848182557b8c"),
+            ("bash", 11, 0, "da5891046b7e5bde2e34718766b191996d1bcb75497cd3f54491c5814e8de742"),
+            ("bash", 15, 0, "0eff150a25376431d5766ca2b22858a433261581d11d9e5115b3f01057952214"),
+        ),
+    },
 )
 
 # SHA-256 of varnish-and-pelican.md as it was before conversion (git history),
@@ -182,6 +219,8 @@ SHORTCODE_BLOCK = re.compile(
 LEGACY_MARKER = re.compile(r"^\s*:::\w+", re.MULTILINE)
 SHORTCODE_OPEN = re.compile(r'\{%\s*code\(\s*language\s*=\s*"([^"]*)"\s*\)\s*%\}')
 SHORTCODE_END = re.compile(r"\{%\s*end\s*%\}")
+# Any literal legacy marker, wherever it sits in built HTML or feed content.
+LEGACY_ANYWHERE = re.compile(r":::(?:bash|code|python|ruby)\b")
 
 
 def trim_wrapper(text: str) -> str:
@@ -260,7 +299,106 @@ def parse(path: pathlib.Path) -> Blocks:
     return parser
 
 
+def element_children(node, tag):
+    return [child for child in node.children if child.tag == tag]
+
+
+def has_code_block_ancestor(node):
+    parent = node.parent
+    while parent is not None:
+        if parent.tag == "figure" and parent.has_class("code-block"):
+            return True
+        parent = parent.parent
+    return False
+
+
+def built_pages():
+    return sorted(site_dir().rglob("*.html"))
+
+
 class CodeBlockMigration(unittest.TestCase):
+    def test_source_has_no_legacy_markers(self):
+        sources = sorted((ROOT / "content").rglob("*.md"))
+        self.assertTrue(sources)
+        names = {path.relative_to(ROOT).as_posix() for path in sources}
+        # Drafts are content files too, and are scanned like the rest.
+        self.assertIn("content/code/gopro-ffmpeg-conversion.md", names)
+        self.assertIn("content/operations/logstash-rabbitmq-integration.md", names)
+        for path in sources:
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(source=path.relative_to(ROOT).as_posix()):
+                self.assertIsNone(LEGACY_MARKER.search(text))
+                self.assertIsNone(LEGACY_ANYWHERE.search(text))
+
+    def test_original_twenty_files_and_language_sequences(self):
+        sources = [entry["source"] for entry in MIGRATION]
+        self.assertEqual(len(sources), 20)
+        self.assertEqual(len(set(sources)), 20)
+        drafts = {entry["source"] for entry in MIGRATION if entry["page"] is None}
+        self.assertEqual(drafts, {"content/code/gopro-ffmpeg-conversion.md",
+                                  "content/operations/logstash-rabbitmq-integration.md"})
+        languages = [block[0] for entry in MIGRATION for block in entry["blocks"]]
+        self.assertEqual(len(languages), 59)
+        counts = {lang: languages.count(lang) for lang in set(languages)}
+        self.assertEqual(counts, {"bash": 47, "code": 9, "python": 2, "ruby": 1})
+        for entry in MIGRATION:
+            path = ROOT / entry["source"]
+            with self.subTest(source=entry["source"]):
+                self.assertTrue(path.is_file())
+                found = SHORTCODE_OPEN.findall(path.read_text(encoding="utf-8"))
+                self.assertEqual(found, [block[0] for block in entry["blocks"]])
+
+    def test_built_code_figures_have_language_and_no_copy_button(self):
+        pages = built_pages()
+        self.assertTrue(pages)
+        figures_seen = 0
+        for path in pages:
+            doc = parse_html(path.read_text(encoding="utf-8"))
+            rel = path.relative_to(site_dir()).as_posix()
+            for pre in doc.find_all("pre"):
+                with self.subTest(page=rel, check="pre inside figure.code-block"):
+                    self.assertTrue(has_code_block_ancestor(pre))
+            for figure in doc.find_all("figure", class_="code-block"):
+                figures_seen += 1
+                with self.subTest(page=rel, figure=figures_seen):
+                    lang = figure.attr("data-language")
+                    self.assertTrue(lang, "needs a non-empty data-language")
+                    captions = element_children(figure, "figcaption")
+                    self.assertEqual(len(captions), 1)
+                    labels = [span for span in element_children(captions[0], "span")
+                              if span.has_class("code-language")]
+                    self.assertEqual(len(labels), 1)
+                    self.assertEqual(labels[0].text.strip(), lang)
+                    pres = element_children(figure, "pre")
+                    self.assertEqual(len(pres), 1)
+                    self.assertEqual(len(element_children(pres[0], "code")), 1)
+                    self.assertEqual(figure.find_all("button"), [])
+            for button in doc.find_all("button"):
+                with self.subTest(page=rel, check="no Copy button"):
+                    self.assertNotEqual(button.text.strip().lower(), "copy")
+                    self.assertFalse(button.has_class("code-copy"))
+            with self.subTest(page=rel, check="no code-copy class"):
+                self.assertEqual(doc.find_all(class_="code-copy"), [])
+        # 57 published blocks: the manifest less the two drafts' blocks.
+        published = sum(len(entry["blocks"]) for entry in MIGRATION if entry["page"])
+        self.assertGreaterEqual(figures_seen, published)
+
+    def test_no_legacy_marker_in_built_pages_or_feed(self):
+        pages = built_pages()
+        self.assertTrue(pages)
+        for path in pages:
+            text = html.unescape(path.read_text(encoding="utf-8"))
+            with self.subTest(page=path.relative_to(site_dir()).as_posix()):
+                self.assertIsNone(LEGACY_ANYWHERE.search(text))
+        feed = parse_xml((site_dir() / "atom.xml").read_text(encoding="utf-8"))
+        entries = feed.findall("entry")
+        self.assertTrue(entries)
+        for index, entry in enumerate(entries):
+            for name in ("content", "summary"):
+                for part in entry.findall(name):
+                    with self.subTest(entry=index, part=name):
+                        self.assertIsNone(LEGACY_ANYWHERE.search(html.unescape(part.text)))
+
     def check_code(self, text, block):
         _, count, indent, digest = block
         lines = text.split("\n")
