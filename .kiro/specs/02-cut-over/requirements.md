@@ -43,16 +43,19 @@ other submodule is left.
 
 R2.3 No tracked file under `themes/` other than `themes/night/` remains.
 
-R2.4 No tracked file outside `.kiro/specs/` names `terminus`.
+R2.4 No tracked file outside `.kiro/`, `.github/` and `CLAUDE.md` names
+`terminus`. Those owner-only paths are on the owner's list.
 
 R2.5 `bash scripts/check.sh` does not run `git submodule update`, because
 `.gitmodules` is empty or absent.
 
 ## R3 Topic pages need no terminus settings
 
-R3.1 No `_index.md` under `content/` sets `paginate_by`, `transparent` or
-`template`. Each keeps `title`, `description` and `sort_by`, and the Markdown
-body stays as it is.
+R3.1 No `_index.md` under `content/` sets `paginate_by` or `transparent`.
+Each topic `_index.md` keeps `title`, `description`, `sort_by` and
+`template = "section.html"` (`tools/new_post.py` writes that key into a new
+topic, and `tests/test_new_post.py` checks it). The root `content/_index.md`
+keeps `title`. The Markdown bodies stay as they are.
 
 R3.2 `/code/`, `/operations/` and `/tuba/` are built from
 `themes/night/templates/section.html` by Zola's default rule, with the same
@@ -69,7 +72,11 @@ R3.5 No post body, `slug`, `date` or other post front matter changes.
 
 ## R4 Tests pass unchanged
 
-R4.1 No file under `tests/` is edited, deleted or weakened by this spec.
+R4.1 One test changes: `test_shared_section_front_matter_is_preserved` in
+`tests/test_topics.py` asserted the terminus-era keys `paginate_by` and
+`transparent`. It asserts they are absent instead, and keeps its `template`
+and `sort_by` checks. No other test is edited, deleted or weakened. The new
+module `tests/test_cut_over.py` is added.
 
 R4.2 With `SITE_NEXT_OUT` empty, every test that reads the built site reads
 `SITE_OUT`, through `tests/site_helpers.py`, and passes.
@@ -124,6 +131,9 @@ These changes are in owner-only paths. No task of this spec changes them.
 - Drop `submodules: recursive` from the `actions/checkout` step in
   `.github/workflows/docker-publish.yml` and `.github/workflows/ci.yml`. No
   submodule is left after R2. Until then the step is harmless.
+- Update `CLAUDE.md`, `.kiro/agents/prompts/dev.md` and
+  `.kiro/agents/prompts/spec-author.md`: they still describe terminus and the
+  beside-build.
 - Check `Dockerfile` and `.dockerignore` for a line that copies or skips
   `themes/terminus`. Change it if one exists.
 - Merge every pull request of this spec yourself. Each one changes what
