@@ -1,23 +1,39 @@
+{% import "macros/site.html" as site %}
+{%- set cp = current_path | default(value="/404.html") -%}
+{%- if cp == "/about/" -%}{%- set nav_current = "about" -%}
+{%- elif cp is containing("404") -%}{%- set nav_current = "" -%}
+{%- else -%}{%- set nav_current = "writing" -%}{%- endif -%}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ config.title }}{% endblock title %}</title>
+  <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0F1317">
+  <link rel="icon" type="image/svg+xml" href="{{ get_url(path='favicon.svg') }}">
+  <link rel="alternate" type="application/atom+xml" title="{{ config.title }}" href="{{ get_url(path='atom.xml') }}">
   <link rel="stylesheet" href="{{ get_url(path='css/night.css') }}">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="shell">
+    <header class="site-header">
+      <a class="brand" href="/">{{ site::clef() }}<span class="wordmark">devclef</span></a>
+      {{ site::staff() }}
+    </header>
     <aside class="sidebar" aria-label="Site">
-      <a class="brand" href="{{ get_url(path='/') }}">{{ config.title }}</a>
-      <nav aria-label="Main">
-        <a href="{{ get_url(path='/') }}"{% block nav_writing %}{% endblock nav_writing %}>Writing</a>
-      </nav>
+      {%- if config.extra.bio %}
+      <p class="bio">{{ config.extra.bio }}</p>
+      {%- endif %}
+      {{ site::nav(current_nav=nav_current) }}
+      {{ site::now_block() }}
     </aside>
     <main id="main" class="main">
       {% block content %}{% endblock content %}
     </main>
+    {{ site::footer(author=config.extra.author | default(value="")) }}
   </div>
 </body>
 </html>

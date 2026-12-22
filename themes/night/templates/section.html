@@ -3,7 +3,6 @@
 
 {% set current_nav = "writing" %}
 
-{% block nav_writing %} aria-current="page"{% endblock nav_writing %}
 
 {% block content %}
   {%- set topic_slug = section.relative_path | split(pat="/") | first %}
