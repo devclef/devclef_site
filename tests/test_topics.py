@@ -130,9 +130,8 @@ class TopicPageTests(unittest.TestCase):
                 )
                 self.assertEqual(data.get("template"), "section.html")
                 self.assertEqual(data.get("sort_by"), "date")
-                self.assertIn("paginate_by", data)
-                if topic in ("reef-tank", "tuba"):
-                    self.assertIs(data.get("transparent"), True)
+                self.assertNotIn("paginate_by", data)
+                self.assertNotIn("transparent", data)
         # No draft post may show on any topic page.
         for post in helpers.posts():
             if not post["draft"]:
