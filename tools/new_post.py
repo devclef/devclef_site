@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create a draft post: content/<topic>/<slug>.md.
 
-Usage: python3 tools/new_post.py "Post title" <topic> [--slug SLUG] [--date YYYY-MM-DD]
+Usage: python3 tools/new_post.py "Post title" <topic> [--slug SLUG] [--date YYYY-MM-DD] [--new-topic]
 """
 import argparse
 import datetime
@@ -80,6 +80,28 @@ def _unknown_topic(topic, topics):
     )
 
 
+def topic_title(topic):
+    """Turn a hyphenated topic name into its mechanical title."""
+    return " ".join(word.capitalize() for word in topic.split("-"))
+
+
+def topic_document(topic):
+    """Return the complete minimal ``_index.md`` text for a new topic."""
+    return (
+        "+++\n"
+        "title = %s\n"
+        "sort_by = \"date\"\n"
+        "template = \"section.html\"\n"
+        "+++\n"
+    ) % toml_string(topic_title(topic))
+
+
+def write_exclusive(path, data):
+    """Create one file exclusively and write bytes, never replacing it."""
+    with open(path, "xb") as f:
+        f.write(data)
+
+
 class _Parser(argparse.ArgumentParser):
     def error(self, message):
         raise Fail(message)
@@ -91,6 +113,7 @@ def _run(argv, today):
     p.add_argument("topic")
     p.add_argument("--slug")
     p.add_argument("--date")
+    p.add_argument("--new-topic", action="store_true")
     args = p.parse_args(argv)
 
     if not args.title.strip():
@@ -113,18 +136,42 @@ def _run(argv, today):
         if isinstance(day, datetime.datetime):
             day = day.date()
 
-    folder = ROOT / "content" / args.topic
+    content = ROOT / "content"
+    folder = content / args.topic
     topics = discover_topics()
-    if args.topic not in topics:
-        raise Fail(_unknown_topic(args.topic, topics))
-    if folder.is_symlink() or not folder.is_dir():
-        raise Fail("invalid topic folder: content/%s" % args.topic)
+    if args.new_topic:
+        if os.path.lexists(folder):
+            raise Fail(
+                "topic destination already exists: content/%s "
+                "(omit --new-topic to use an existing topic)" % args.topic
+            )
+    else:
+        if args.topic not in topics:
+            raise Fail(_unknown_topic(args.topic, topics))
+        if folder.is_symlink() or not folder.is_dir():
+            raise Fail("invalid topic folder: content/%s" % args.topic)
     filename = slug + ".md"
-    if len(filename.encode("utf-8")) > _name_max(folder):
+    name_max = _name_max(folder if not args.new_topic else content)
+    if len(filename.encode("utf-8")) > name_max:
         raise Fail("empty or malformed slug: %r (use --slug)" % slug)
     target = folder / filename
-    if target.exists():
-        raise Fail("already exists: content/%s/%s.md" % (args.topic, slug))
+    index = folder / "_index.md"
+    if args.new_topic:
+        if os.path.lexists(index):
+            raise Fail(
+                "already exists: content/%s/_index.md "
+                "(choose another topic name or omit --new-topic)" % args.topic
+            )
+        if os.path.lexists(target):
+            raise Fail(
+                "already exists: content/%s/%s.md (use --slug to choose another)"
+                % (args.topic, slug)
+            )
+    elif os.path.lexists(target):
+        raise Fail(
+            "already exists: content/%s/%s.md (use --slug to choose another)"
+            % (args.topic, slug)
+        )
 
     text = (
         "+++\n"
@@ -140,8 +187,13 @@ def _run(argv, today):
         "evergreen = false\n"
         "+++\n"
     ) % (toml_string(args.title), day.isoformat(), toml_string(slug))
-    with open(target, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
+    post_data = text.encode("utf-8")
+    index_data = topic_document(args.topic).encode("utf-8") if args.new_topic else None
+
+    if args.new_topic:
+        folder.mkdir()
+        write_exclusive(index, index_data)
+    write_exclusive(target, post_data)
     return "content/%s/%s.md" % (args.topic, slug)
 
 

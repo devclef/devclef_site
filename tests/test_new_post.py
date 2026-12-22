@@ -82,6 +82,18 @@ def snapshot(repo):
     }
 
 
+def stat_state(repo):
+    """Return mode, mtime, and size for every entry, without following links."""
+    return {
+        str(p.relative_to(repo)): (
+            p.lstat().st_mode,
+            p.lstat().st_mtime_ns,
+            p.lstat().st_size,
+        )
+        for p in sorted(repo.rglob("*"))
+    }
+
+
 class NewPostTest(unittest.TestCase):
     def setUp(self):
         tmp, self.repo = make_repo()
@@ -167,6 +179,85 @@ class NewPostTest(unittest.TestCase):
         self.assertNotIn("stray", r.stderr)
         for topic in ("code", "operations", "reef-tank", "tuba"):
             self.assertEqual(r.stderr.count(topic), 1)
+
+    def test_new_topic_writes_exact_index_and_post(self):
+        before = snapshot(self.repo)
+        r = run_tool(
+            self.repo, "Hello", "reef-notes", "--new-topic",
+            "--date", "2030-01-02",
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, "content/reef-notes/hello.md\n")
+        self.assertEqual(r.stderr, "")
+        after = snapshot(self.repo)
+        self.assertEqual(
+            set(after) - set(before),
+            {
+                "content/reef-notes",
+                "content/reef-notes/_index.md",
+                "content/reef-notes/hello.md",
+            },
+        )
+        for path, data in before.items():
+            self.assertEqual(after[path], data)
+
+        index = self.repo / "content" / "reef-notes" / "_index.md"
+        self.assertEqual(
+            index.read_text(encoding="utf-8"),
+            '+++\ntitle = "Reef Notes"\n'
+            'sort_by = "date"\ntemplate = "section.html"\n+++\n',
+        )
+        fm, body = front_matter(index)
+        self.assertEqual(set(fm), {"title", "sort_by", "template"})
+        self.assertEqual(fm["title"], "Reef Notes")
+        self.assertEqual(fm["sort_by"], "date")
+        self.assertEqual(fm["template"], "section.html")
+        self.assertEqual(body, "")
+
+        fm, body = front_matter(self.post(topic="reef-notes"))
+        self.assertEqual(
+            set(fm), {"title", "date", "slug", "draft", "taxonomies", "extra"}
+        )
+        self.assertEqual(fm["title"], "Hello")
+        self.assertEqual(fm["slug"], "hello")
+        self.assertEqual(body, "")
+
+    def test_new_topic_refuses_existing_directory(self):
+        (self.repo / "content" / "stray" / "keep.txt").write_text(
+            "keep\n", encoding="utf-8"
+        )
+        (self.repo / "content" / "loose-file").write_text(
+            "keep\n", encoding="utf-8"
+        )
+        outside = self.repo.parent / "outside-new-topic"
+        outside.mkdir()
+        (outside / "keep.txt").write_text("keep\n", encoding="utf-8")
+        os.symlink(
+            outside,
+            self.repo / "content" / "linked-topic",
+            target_is_directory=True,
+        )
+        outside_before = sorted(
+            (p.name, p.read_bytes()) for p in outside.iterdir()
+        )
+
+        for topic in ("code", "stray", "loose-file", "linked-topic"):
+            with self.subTest(topic=topic):
+                before = snapshot(self.repo)
+                before_stat = stat_state(self.repo)
+                r = run_tool(
+                    self.repo, "Hello", topic, "--new-topic",
+                    "--date", "2030-01-02",
+                )
+                self.assertNotEqual(r.returncode, 0)
+                self.assertEqual(r.stdout, "")
+                self.assertIn("omit --new-topic", r.stderr)
+                self.assertEqual(snapshot(self.repo), before)
+                self.assertEqual(stat_state(self.repo), before_stat)
+        self.assertEqual(
+            sorted((p.name, p.read_bytes()) for p in outside.iterdir()),
+            outside_before,
+        )
 
     def test_symlinked_topic_directory_is_not_discovered(self):
         outside = self.repo.parent / "outside"
