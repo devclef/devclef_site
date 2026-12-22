@@ -102,7 +102,7 @@
     - `tests/test_tags.py` passes `test_tag_index_exact_set_and_counts`, `test_tag_pages_rows_and_structure` and `test_draft_only_tags_absent_and_no_topic_ui`, while the front-matter test still passes; `bash scripts/check.sh` passes.
   - _Requirements: R7.2, R7.3, R7.4, R13.7_
 
-- [ ] 8. Build the shared Night shell, sidebar and theme CSS
+- [x] 8. Build the shared Night shell, sidebar and theme CSS
   - Agent: `dev` · Depends on: 7
   - Scope: `themes/night/templates/base.html`, `themes/night/templates/macros/site.html`, `themes/night/templates/page.html`, `themes/night/static/css/night.css`, `themes/night/static/favicon.svg`, `tests/test_shell.py`, `tests/test_feed_metadata.py`
   - Design: `design.md` headings "R2 Shared page shell and sidebar", "R9 Feed and head metadata", "R10 Responsive and accessible behaviour" and "Tests"; `design/README.md` headings "Tokens", "Type", "Layout", "Sidebar", "Footer" and "Behaviour"
