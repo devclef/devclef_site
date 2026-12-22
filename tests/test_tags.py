@@ -67,6 +67,15 @@ def _all_tags():
     return {t for post in helpers.posts() for t in post["tags"]}
 
 
+R7_2 = {
+    "automation": 4, "configuration": 6, "dogecoin": 1, "elasticsearch": 5,
+    "fat32": 1, "fdisk": 1, "fedora": 1, "gaming": 1, "garmin": 1,
+    "logrotate": 1, "logstash": 6, "network": 1, "pelican": 1, "python": 4,
+    "rabbitmq": 1, "rpi": 1, "ruby": 2, "scripting": 1, "systemd": 1,
+    "tools": 1, "triage": 2, "unetbootin": 1, "varnish": 1,
+}
+
+
 class TagPages(unittest.TestCase):
     def test_tag_index_exact_set_and_counts(self):
         expected = helpers.published_tags()
@@ -82,6 +91,8 @@ class TagPages(unittest.TestCase):
             self.assertEqual(link.text.strip(), f"#{tag} {count}")
             found.append((tag, count))
         self.assertEqual(found, list(expected.items()))
+        self.assertEqual(len(R7_2), 23)
+        self.assertEqual(dict(found), R7_2)
 
     def test_tag_pages_rows_and_structure(self):
         for tag in helpers.published_tags():
@@ -99,9 +110,7 @@ class TagPages(unittest.TestCase):
                     ).path)
                     for r in rows
                 }
-                expected = {
-                    helpers.expected_url(p).replace("_", "-") for p in posts
-                }
+                expected = {helpers.expected_url(p) for p in posts}
                 self.assertEqual(found, expected)
                 groups = doc.find_all_by_class("year-group")
                 self.assertEqual(
