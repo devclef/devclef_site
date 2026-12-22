@@ -4,6 +4,8 @@ date = 2014-07-15
 author = "Jacob Morgan"
 slug = "logstash-filter-alert"
 categories = ["Operations"]
+
+[taxonomies]
 tags = ["logstash", "elasticsearch", "ruby"]
 +++
 

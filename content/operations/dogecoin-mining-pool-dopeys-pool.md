@@ -4,6 +4,8 @@ date = 2014-02-24
 author = "Jacob Morgan"
 slug = "dogecoin-mining-pool-dopeys-pool"
 categories = ["Operations"]
+
+[taxonomies]
 tags = ["dogecoin"]
 +++
 

@@ -4,6 +4,8 @@ date = 2013-03-25
 author = "Jacob Morgan"
 slug = "unlimited-bash-history"
 categories = ["Operations"]
+
+[taxonomies]
 tags = ["configuration"]
 +++
 

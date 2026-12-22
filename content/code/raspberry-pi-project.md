@@ -4,6 +4,8 @@ date = 2013-05-15
 author = "Jacob Morgan"
 slug = "raspberry-pi-project"
 categories = ["Code"]
+
+[taxonomies]
 tags = ["rpi"]
 +++
 

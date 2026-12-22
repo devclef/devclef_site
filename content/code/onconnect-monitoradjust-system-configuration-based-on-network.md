@@ -4,6 +4,8 @@ date = 2013-03-29
 author = "Jacob Morgan"
 slug = "onconnect-monitoradjust-system-configuration-based-on-network"
 categories = ["Code"]
+
+[taxonomies]
 tags = ["automation", "python"]
 +++
 

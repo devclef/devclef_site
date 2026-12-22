@@ -4,6 +4,8 @@ date = 2013-08-29
 author = "Jacob Morgan"
 slug = "ns2-dedicated-server-linux"
 categories = ["Operations"]
+
+[taxonomies]
 tags = ["gaming", "configuration"]
 +++
 

@@ -4,6 +4,8 @@ date = 2013-03-25
 author = "Jacob Morgan"
 slug = "configuring-irssi"
 categories = ["Operations"]
+
+[taxonomies]
 tags = ["configuration", "automation", "scripting", "logrotate"]
 +++
 

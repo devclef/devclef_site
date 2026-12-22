@@ -4,6 +4,8 @@ date = 2014-07-06
 author = "Jacob Morgan"
 slug = "logstash-learnings"
 categories = ["Operations"]
+
+[taxonomies]
 tags = ["logstash", "elasticsearch"]
 +++
 

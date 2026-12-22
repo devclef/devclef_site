@@ -4,6 +4,8 @@ date = 2014-02-04
 author = "Jacob Morgan"
 slug = "one-usb-drive-two-partitions-much-useful"
 categories = ["Operations"]
+
+[taxonomies]
 tags = ["configuration", "tools", "fat32", "unetbootin", "fdisk"]
 +++
 

@@ -4,6 +4,8 @@ date = 2013-07-22
 author = "Jacob Morgan"
 slug = "clientserver-python-scripts"
 categories = ["Code"]
+
+[taxonomies]
 tags = ["python", "triage"]
 +++
 

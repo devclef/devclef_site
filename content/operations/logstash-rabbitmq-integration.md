@@ -4,8 +4,10 @@ date = 2014-09-14
 author = "Jacob Morgan"
 slug = "logstash-rabbitmq-integration"
 categories = ["Operations"]
-tags = ["logstash", "elasticsearch", "rabbitmq"]
 draft = true
+
+[taxonomies]
+tags = ["logstash", "elasticsearch", "rabbitmq"]
 +++
 
 My current setup is a pretty common Logstash stack. It consist of various inputs coming into a non filtering Logstash which dumps these messages into RabbitMQ. From rabbitMQ I can have multiple Logstash indexers slurp from RabbitMQ, apply filtering, and output to Elasticsearch, on to further processing, etc.

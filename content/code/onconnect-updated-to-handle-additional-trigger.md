@@ -4,6 +4,8 @@ date = 2013-04-01
 author = "Jacob Morgan"
 slug = "onconnect-updated-to-handle-additional-trigger"
 categories = ["Code"]
+
+[taxonomies]
 tags = ["automation", "python"]
 +++
 

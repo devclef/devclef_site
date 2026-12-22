@@ -4,7 +4,9 @@ date = 2019-08-09
 author = "Jacob Morgan"
 slug = "seneye-part-1"
 categories = ["Reef Tank"]
-tags = ["seneye", "reef", "python"]
 draft = true
+
+[taxonomies]
+tags = ["seneye", "reef", "python"]
 +++
 

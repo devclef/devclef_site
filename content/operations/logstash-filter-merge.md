@@ -4,6 +4,8 @@ date = 2014-08-01
 author = "Jacob Morgan"
 slug = "logstash-filter-merge"
 categories = ["Operations"]
+
+[taxonomies]
 tags = ["logstash", "elasticsearch", "ruby"]
 +++
 
