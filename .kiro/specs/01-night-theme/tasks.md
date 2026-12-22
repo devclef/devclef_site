@@ -92,7 +92,7 @@
     - `tests/test_tags.py` passes `test_taxonomies_front_matter_and_add_wpa_url`, and `tests/test_urls.py` adds passing `test_add_wpa_public_url_is_stable`; both builds and `bash scripts/check.sh` pass.
   - _Requirements: R7.1, R12.2_
 
-- [ ] 7. Build the tag index and tag pages
+- [x] 7. Build the tag index and tag pages
   - Agent: `dev` · Depends on: 6
   - Scope: `themes/night/templates/taxonomy_list.html`, `themes/night/templates/taxonomy_single.html`, `themes/night/templates/macros/posts.html`, `themes/night/static/css/night.css`, `tests/test_tags.py`
   - Design: `design.md` headings "R7 Tags and taxonomy front matter" and "Tests"; `design/README.md` heading "Tag pages (`/tags/`, `/tags/<tag>/`)"
