@@ -116,6 +116,22 @@ class NewPostTest(unittest.TestCase):
         fm, _ = front_matter(self.post(slug="caf-reef-tank-v2"))
         self.assertEqual(fm["slug"], "caf-reef-tank-v2")
 
+    def test_non_ascii_letter_between_ascii_runs_is_a_separator(self):
+        r = run_tool(self.repo, "Caféolait", "code", "--date", "2030-01-02")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, "content/code/caf-olait.md\n")
+        self.assertEqual(r.stderr, "")
+        fm, _ = front_matter(self.post(slug="caf-olait"))
+        self.assertEqual(fm["slug"], "caf-olait")
+
+    def test_compatibility_prefix_is_ignored_not_folded(self):
+        r = run_tool(self.repo, "ＡＢＣHello", "code", "--date", "2030-01-02")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, "content/code/hello.md\n")
+        self.assertEqual(r.stderr, "")
+        fm, _ = front_matter(self.post(slug="hello"))
+        self.assertEqual(fm["slug"], "hello")
+
     def test_explicit_slug_is_not_rewritten(self):
         r = run_tool(self.repo, "Whatever Title", "code", "--slug", "my-slug-2", "--date", "2030-01-02")
         self.assertEqual(r.returncode, 0, r.stderr)
