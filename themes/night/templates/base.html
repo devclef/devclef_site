@@ -12,7 +12,7 @@
     <aside class="sidebar" aria-label="Site">
       <a class="brand" href="{{ get_url(path='/') }}">{{ config.title }}</a>
       <nav aria-label="Main">
-        <a href="{{ get_url(path='/') }}">Writing</a>
+        <a href="{{ get_url(path='/') }}"{% block nav_writing %}{% endblock nav_writing %}>Writing</a>
       </nav>
     </aside>
     <main id="main" class="main">
