@@ -232,11 +232,12 @@ The current topics are `code`, `operations`, `reef-tank`, and `tuba`.
 new topic has a minimal `_index.md` with a title derived mechanically from the
 folder name. The command does not invent a topic description, colour, or body.
 
-Adding a post in an existing topic needs no edit to a template, theme, style,
-`data/` file, configuration, navigation, or URL list. For a new topic, the
-command creates the folder, its minimal `_index.md`, and the post together.
-Existing post filenames and slugs stay unchanged. The create command never
-edits an existing topic index or any of these other files.
+Ordinary authoring needs no edit to a template, theme, style, `data/` file,
+configuration, navigation, or URL list. For an existing topic, add the post;
+for a new topic, the command creates the folder, its minimal `_index.md`, and
+the post together. Existing post filenames and slugs stay unchanged. The
+create command never edits an existing topic index or any of these other
+files.
 
 `data/projects.toml` and `data/now.toml` are owner-written inputs to the
 templates, not inputs to `tools/new_post.py`. The command neither reads nor
