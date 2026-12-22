@@ -7,6 +7,8 @@ Only the Python standard library is used.
 from __future__ import annotations
 
 import os
+import re
+import unicodedata
 import unittest
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -61,6 +63,17 @@ def url_file(root, url_path):
     if target.is_dir():
         return target / "index.html"
     return target
+
+
+def tag_slug(tag):
+    """Slugify a tag as Zola does by default: ASCII, lowercase, hyphenated.
+
+    Accents are stripped. Zola's transliteration of other scripts is not
+    reproduced; such a tag would fail the comparison with the build.
+    """
+    text = unicodedata.normalize("NFKD", tag)
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
 def page_url(root, path):
@@ -168,6 +181,44 @@ class PublishedUrlTests(unittest.TestCase):
                     url_file(root, url_path).is_file(),
                     f"{url_path} does not resolve in {root}",
                 )
+
+    def test_new_urls_exist(self):
+        """The About, tag and feed URLs are served and are purely additive.
+
+        Tag pages are derived from the published posts (23 tags when this
+        was written), so a post with a new tag needs no change here.
+        """
+        slugs = {tag_slug(tag) for tag in helpers.published_tags()}
+        self.assertTrue(slugs)
+        self.assertNotIn("", slugs)
+        new_paths = ["/about/", "/tags/", "/atom.xml"]
+        new_paths += [f"/tags/{slug}/" for slug in sorted(slugs)]
+        published = published_paths()
+
+        for root in build_roots():
+            published_files = {
+                url_file(root, path).resolve(): path for path in published
+            }
+            for url_path in new_paths:
+                with self.subTest(build=str(root), url=url_path):
+                    target = url_file(root, url_path)
+                    self.assertTrue(
+                        target.is_file(),
+                        f"{url_path} does not resolve in {root}",
+                    )
+                    self.assertNotIn(url_path, published)
+                    self.assertNotIn(
+                        target.resolve(),
+                        published_files,
+                        f"{url_path} is served by a published URL's file",
+                    )
+            with self.subTest(build=str(root), check="tag directories"):
+                built = {
+                    path.name
+                    for path in (root / "tags").iterdir()
+                    if path.is_dir()
+                }
+                self.assertEqual(built, slugs)
 
 
 class DraftUrlTests(unittest.TestCase):
