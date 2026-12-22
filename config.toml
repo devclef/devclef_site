@@ -1,32 +1,16 @@
-base_url = "https://devclef.com" # Change to your production URL (e.g., https://devclef.example.com)
+base_url = "https://devclef.com"
 title = "DevClef"
 description = "DevClef — Static site powered by Zola"
+default_language = "en"
 compile_sass = false
-build_search_index = true
+build_search_index = false
+generate_feeds = true
+feed_filenames = ["atom.xml"]
 taxonomies = [
-  { name = "tags" },
-  { name = "categories" }
+  { name = "tags", feed = false },
 ]
-theme = "terminus"
-# The About page belongs to the Night theme only; keep it out of the live build.
-ignored_content = ["**/content/about.md"]
+theme = "night"
 
 [extra]
-author = "DevClef"
-
-main_menu = [
-  { name = "code", url = "code", trailing_slash = true },
-  { name = "operations", url = "operations", trailing_slash = true },
-  { name = "reef-tank", url = "reef-tank", trailing_slash = true },
-  { name = "tuba", url = "tuba", trailing_slash = true },
-  { name = "github", url = "https://github.com/devclef/", new_tab = true },
-]
-
-socials = [
-  { name = "github", url = "https://github.com/devclef" },
-  { name = "linkedin", url = "https://www.linkedin.com/in/devclef" },
-]
-
-[extra.responsive_images]
-widths = [640, 784, 1280, 1920, 2560]
-fallback_width = 1280
+bio = "Jacob Morgan in Stockholm. Rust tools, infrastructure notes, aquarium automation and E♭ tuba practice."
+archive_after_years = 5
