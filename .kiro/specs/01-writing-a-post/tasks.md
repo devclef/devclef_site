@@ -25,7 +25,7 @@
 - Leave `bash scripts/check.sh` passing after the task. Run only targeted
   checks while working; the Task Runner runs the full check.
 
-- [ ] 1. Create the draft post command and its core tests
+- [x] 1. Create the draft post command and its core tests
   - Agent: `dev` · Depends on: none
   - Scope: `tools/new_post.py`, `tests/test_new_post.py`. Because `tests/` has
     no shared helper yet, this task creates the test module's own temporary
