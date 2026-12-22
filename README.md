@@ -1,15 +1,15 @@
 # DevClef — Zola static site
 
-This repository contains a minimal [Zola](https://www.getzola.org/) site with a multi-stage Dockerfile that builds the site and serves it via Nginx.
+This repository contains a minimal [Zola](https://www.getzola.org/) site with a multi-stage Dockerfile that builds the site and serves it via Nginx. The site uses the Night theme from `themes/night/`, configured only by `config.toml`.
 
 ## Prerequisites
 - Docker 20.10+
 
 ## Local development (without Docker)
-If you have Zola installed locally:
+Run the pinned Zola 0.21.0 through the wrapper, not a bare `zola`:
 
 ```
-zola serve
+bash scripts/zola.sh serve
 ```
 
 Then open http://127.0.0.1:1111
@@ -176,17 +176,6 @@ The first command is the ordinary local preview. The second includes
 `draft = true` posts and is only a preview. Normal builds and deployment omit
 drafts.
 
-When `config.next.toml` exists, use these two next-site forms for the ordinary
-and draft previews respectively:
-
-```bash
-bash scripts/zola.sh --config config.next.toml serve
-bash scripts/zola.sh --config config.next.toml serve --drafts
-```
-
-Both `--config config.next.toml` commands are conditional on that file being
-present; a normal build with either configuration still leaves drafts out.
-
 ### Publish
 
 Publishing is a deliberate edit to the post, not a flag on the create command:
@@ -209,7 +198,7 @@ Publishing is a deliberate edit to the post, not a flag on the create command:
    bash scripts/check.sh
    ```
 
-   This builds both site configurations, checks internal links and the
+   This builds the site, checks internal links and the
    published paths in `scripts/urls.txt`, and runs the complete Python test
    suite.
 
@@ -318,7 +307,7 @@ docker run --rm -p 8080:80 devclef-site:latest
 Open http://localhost:8080
 
 ## Configuration
-Edit `config.toml` and set a proper `base_url` for production, e.g.
+`config.toml` is the Zola configuration of the Night site. Edit it and set a proper `base_url` for production, e.g.
 
 ```
 base_url = "https://devclef.example.com"
@@ -326,9 +315,13 @@ base_url = "https://devclef.example.com"
 
 ## Project structure
 - `content/` — your Markdown content
-- `templates/` — site templates (Tera)
+- `themes/night/` — the Night theme: templates, styles, static files
 - `static/` — static assets (served as-is)
-- `config.toml` — Zola configuration
+- `static/fonts/` — self-hosted fonts
+- `data/` — the Projects list and the Now note
+- `tools/` — authoring helpers (Python, standard library only)
+- `tests/` — `python3 -m unittest` tests over the built HTML
+- `config.toml` — Zola configuration of the Night site
 - `Dockerfile` — build-and-serve container image
 - `.dockerignore` — ignores for Docker context
 
