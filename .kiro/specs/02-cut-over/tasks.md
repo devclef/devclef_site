@@ -39,7 +39,7 @@
     - `python3 -m unittest tests.test_urls tests.test_topics tests.test_home tests.test_about_404 tests.test_site_helpers -q` passes with `SITE_OUT` set and `SITE_NEXT_OUT` empty.
   - _Requirements: R1.1, R1.2, R1.3, R1.4, R1.5, R1.6, R1.7, R4.2, R4.3, R4.4, R5.1, R5.2, R5.3, R5.4_
 
-- [ ] 2. Remove the terminus submodule
+- [x] 2. Remove the terminus submodule
   - Agent: `dev` · Depends on: 1
   - Scope: `themes/terminus`, `.gitmodules`, `tests/test_site_helpers.py`, `tests/test_cut_over.py`
   - Design: `design.md` headings "R2 Terminus is gone", "Tests"
