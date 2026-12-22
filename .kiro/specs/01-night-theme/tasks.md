@@ -163,7 +163,7 @@
     - Both builds and `bash scripts/check.sh` pass; unconverted files are not yet covered by the final no-marker assertions.
   - _Requirements: R6.1, R6.2, R13.6_
 
-- [ ] 14. Convert the second group of Operations code blocks
+- [x] 14. Convert the second group of Operations code blocks
   - Agent: `dev` · Depends on: 13
   - Scope: `content/operations/logstash-filter-merge.md`, `content/operations/logstash-learnings.md`, `content/operations/logstash-rabbitmq-integration.md`, `content/operations/logstash-rabbitmq-tuning.md`, `content/operations/one-usb-drive-two-partitions-much-useful.md`, `content/operations/varnish-and-pelican.md`, `tests/test_code_blocks.py`
   - Design: `design.md` headings "R6 Legacy code markers and code blocks" and "Tests"; `design/README.md` heading "Post — see `post.html`"
