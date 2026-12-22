@@ -147,11 +147,13 @@
   {%- set cutoff_text = cutoff_year ~ month_day -%}
   {%- set cutoff = cutoff_text | int -%}
   {%- set evergreen = page.extra.evergreen | default(value=false) -%}
-  {%- set post_day = page.date | default(value="1970-01-01") | date(format="%Y%m%d") | int -%}
-  {%- if page.date and not evergreen and post_day < cutoff %}
+  {%- if page.date -%}
+    {%- set post_day = page.date | date(format="%Y%m%d") | int -%}
+    {%- if not evergreen and post_day < cutoff %}
     <div class="archive-note">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="3.5" width="15" height="4" rx="1" stroke="currentColor" stroke-width="1.5"></rect><path d="M4 7.5V15.5C4 16.05 4.45 16.5 5 16.5H15C15.55 16.5 16 16.05 16 15.5V7.5M8 11H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
       <span><strong>From the archive.</strong> Written in {{ page.date | date(format="%Y") }}. Tools and versions have moved on, so treat the details as a snapshot.</span>
     </div>
+    {%- endif -%}
   {%- endif -%}
 {%- endmacro archive_note %}
