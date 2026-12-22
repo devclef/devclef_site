@@ -29,7 +29,7 @@ will change depending on my power source.
 Here it is changing from AC power to battery, you can also see the
 increase in battery time using acpi.  
 
-    :::bash  
+{% code(language="bash") %}
     #Unplugging the power cable  
     DEBUG:root:State changed for File:onACPower  
     DEBUG:root:New state matches configuration File:onACPower, running
@@ -59,6 +59,7 @@ increase in battery time using acpi.
     #behaves exactly as expected when plugging power back in. The above is
     a set of redundant configs, only to show the True/False case possible
     with the configuration. I'd normally only have one.  
+{% end %}
 
 I can now tie in the g13 daemon quite easily, and monitor the log file
 for error to stop the daemon upon disconnect and also start the daemon

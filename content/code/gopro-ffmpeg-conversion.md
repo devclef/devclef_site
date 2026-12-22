@@ -15,7 +15,7 @@ I purchased a GoPro Max for some snowboarding trips this year. I had done some r
 
 The GoPro Max creates .360 files when recording in the 360 degree mode. Within this .360 file there is two seperate 4096x1344 video streams, their audio tracks, and other metadata tracks(gps, etc).
 
-    :::bash
+{% code(language="bash") %}
     ffmpeg version n5.0 Copyright (c) 2000-2022 the FFmpeg developers
       built with gcc 11.2.0 (GCC)
       configuration: --prefix=/usr --disable-debug --disable-static --disable-stripping --enable-amf --enable-avisynth --enable-cuda-llvm --enable-lto --enable-fontconfig --enable-gmp --enable-gnutls --enable-gpl --enable-ladspa --enable-libaom --enable-libass --enable-libbluray --enable-libdav1d --enable-libdrm --enable-libfreetype --enable-libfribidi --enable-libgsm --enable-libiec61883 --enable-libjack --enable-libmfx --enable-libmodplug --enable-libmp3lame --enable-libopencore_amrnb --enable-libopencore_amrwb --enable-libopenjpeg --enable-libopus --enable-libpulse --enable-librav1e --enable-librsvg --enable-libsoxr --enable-libspeex --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libtheora --enable-libv4l2 --enable-libvidstab --enable-libvmaf --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxcb --enable-libxml2 --enable-libxvid --enable-libzimg --enable-nvdec --enable-nvenc --enable-shared --enable-version3
@@ -78,6 +78,7 @@ The GoPro Max creates .360 files when recording in the 360 degree mode. Within t
           vendor_id       : [0][0][0][0]
     At least one output file must be specified
     [dopey@dopey-desktop raw_360_footage]$
+{% end %}
 
 
 Tracks 0:0 and 0:5 are video, for a timelapse it is tracks 0:0 and 0:4

@@ -26,7 +26,7 @@ read/parse from a file though not a command+stdout parsing. I couldn't
 find a reliable method for obtaining the ESSID from a file, yet.
 
 Some example of it working, for me atleast:)  
-    :::bash  
+{% code(language="bash") %}
     #no network, no macs found, default config  
     [jpyth@arch-jpyth ~]$ ip addr | grep -A1 wlp8s0  
     3: wlp8s0: <BROADCAST,MULTICAST> mtu 1500 qdisc mq state DOWN qlen
@@ -106,6 +106,7 @@ Some example of it working, for me atleast:)
     Mar 29 10:34:57 arch-jpyth systemd[1]: Starting OpenVpn For Work...  
     Mar 29 10:34:57 arch-jpyth systemd[1]: Started OpenVpn For Work.  
     [jpyth@arch-jpyth ~]$  
+{% end %}
 
 I think it'll do what I need=D
 

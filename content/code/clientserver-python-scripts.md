@@ -20,7 +20,7 @@ said datas.
 
 Server:  
 
-    :::python
+{% code(language="python") %}
     [jmorgan@arch-dopey ~]$ cat server.py  
     #!/usr/bin/python2
     
@@ -44,9 +44,10 @@ Server:
     logF.close()  
     sockS=None  
     c.close()  
+{% end %}
 Client:  
 
-    :::python
+{% code(language="python") %}
     [jmorgan@arch-dopey ~]$ cat tcpSend.py  
     #!/usr/bin/python2  
     import sys  
@@ -75,9 +76,10 @@ Client:
     logF.close()  
     [jmorgan@arch-dopey ~]$  
     
+{% end %}
 Usage: 
  
-    :::bash  
+{% code(language="bash") %}
     #One terminal  
     [jmorgan@arch-dopey ~]$ sudo ./server.py  
     #Another terminal  
@@ -94,5 +96,6 @@ Usage:
     2 2013-07-22 21:17:12.125124 2013-07-22 21:17:12.125335  
     3 2013-07-22 21:17:12.125321 2013-07-22 21:17:12.125485  
     [jmorgan@arch-dopey ~]$  
+{% end %}
 
 The client sends the timestamp when it sends the packet, and the server prints that along with when it received the packet. Works well to compare latency, dropped packets, etc over a network. Nothing fancy, just a quick and dirty script written under fire to triage an issue. In my situation, I would have the VIP quit responding at times so the Fail line let me know how often that happened for say 10,000 or 100,000 packets, as well the amount of time it took to send that number of packets between zones.
