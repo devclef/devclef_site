@@ -3,6 +3,8 @@
 {% import "macros/posts.html" as posts %}
 
 {% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
+{% block og_title %}{{ page.title }}{% endblock og_title %}
+{% block og_type %}article{% endblock og_type %}
 {% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
 
 {% block content %}

@@ -3,6 +3,8 @@
 {%- if cp == "/about/" -%}{%- set nav_current = "about" -%}
 {%- elif cp is containing("404") -%}{%- set nav_current = "" -%}
 {%- else -%}{%- set nav_current = "writing" -%}{%- endif -%}
+{#- One absolute URL for canonical and og:url. Zola sets no current_url on the 404 page. -#}
+{%- set page_url = current_url | default(value=config.base_url ~ "/404.html") -%}
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,6 +12,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ config.title }}{% endblock title %}</title>
   <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
+  <link rel="canonical" href="{{ page_url | safe }}">
+  <meta property="og:title" content="{% block og_title %}{{ config.title }}{% endblock og_title %}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock og_type %}">
+  <meta property="og:url" content="{{ page_url | safe }}">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0F1317">
   <link rel="icon" type="image/svg+xml" href="{{ get_url(path='favicon.svg') }}">

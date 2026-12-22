@@ -1,4 +1,4 @@
-"""Atom feed discovery: head link, nav RSS item and the feed file itself.
+"""Document titles and Atom feed discovery (head link, nav RSS item, file).
 
 Reads built HTML from SITE_NEXT_OUT (falling back to SITE_OUT). Standard
 library only.
@@ -22,6 +22,43 @@ def path_of(href):
     if "://" in href:
         href = "/" + href.split("://", 1)[1].split("/", 1)[1] if "/" in href.split("://", 1)[1] else "/"
     return href
+
+
+def document_title(url):
+    """The exact text of the one <title> in a built page's head."""
+    doc = h.parse_html(h.site_file(url).read_text(encoding="utf-8"))
+    titles = doc.find("head").find_all("title")
+    if len(titles) != 1:
+        raise AssertionError(f"{url}: expected one <title>, found {len(titles)}")
+    return titles[0].text
+
+
+class DocumentTitles(unittest.TestCase):
+    def test_document_titles(self):
+        about, _ = h.front_matter("content/about.md")
+        expected = {
+            "/": "DevClef",
+            "/about/": f"{about['title']} | DevClef",
+            "/tags/": "Tags | DevClef",
+            "/404.html": "Nothing here. | DevClef",
+        }
+        for topic in h.topics():
+            expected[f"/{topic['name']}/"] = f"{topic['title']} | DevClef"
+        for post in h.published_posts():
+            expected[h.expected_url(post)] = f"{post['title']} | DevClef"
+        for tag in h.published_tags():
+            expected[f"/tags/{tag}/"] = f"#{tag} | DevClef"
+
+        for example in (
+            "Garmin + ELK Fun | DevClef",
+            "Operations | DevClef",
+            "#python | DevClef",
+            "About | DevClef",
+        ):
+            self.assertIn(example, expected.values())
+        for url, title in expected.items():
+            with self.subTest(url=url):
+                self.assertEqual(document_title(url), title)
 
 
 class AtomDiscovery(unittest.TestCase):
