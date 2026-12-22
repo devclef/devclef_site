@@ -147,12 +147,40 @@ MIGRATION = (
         ),
     },
     {
+        "source": "content/operations/ns2-dedicated-server-linux.md",
+        "page": "operations/ns2-dedicated-server-linux/index.html",
+        "blocks": (
+            ("bash", 32, 0, "820a4357342cbfb6f6f34749cc9d7119f9ac8338060a22e43a8e0f7cb3fd52f0"),
+        ),
+    },
+    {
         "source": "content/operations/one-usb-drive-two-partitions-much-useful.md",
         "page": "operations/one-usb-drive-two-partitions-much-useful/index.html",
         "blocks": (
             ("bash", 89, 0, "03ff33d3e496de7f8525fd9dc62fb96ccbfb47f5ed6903f9f06f34c077d3508a"),
             ("bash", 30, 0, "823c6af0f336efc728e8001b11e8dd4bd0f73a14b6858ce1919e65301004ae51"),
             ("bash", 20, 0, "ea6070002f29d2f191d2531e164138c98f61255e79d92f24705d090a3c037836"),
+        ),
+    },
+    {
+        "source": "content/operations/psg.md",
+        "page": "operations/psg/index.html",
+        "blocks": (
+            ("bash", 12, 0, "4f5a278ff5b98d0e9603afe4e8d25002415a503722845ae5e9718a62eb311b53"),
+        ),
+    },
+    {
+        "source": "content/operations/spell-check.md",
+        "page": "operations/spell-check/index.html",
+        "blocks": (
+            ("bash", 28, 0, "bc10cff541d794cf2842aa5b92fb063a5138acf6424647eaa3b1970802149ecf"),
+        ),
+    },
+    {
+        "source": "content/operations/unlimited-bash-history.md",
+        "page": "operations/unlimited-bash-history/index.html",
+        "blocks": (
+            ("bash", 2, 0, "c9ebd1b76665814e46a149d0a3f8365cefa022d9ab0c042ce11e6c20829e7b81"),
         ),
     },
     {
@@ -168,6 +196,15 @@ MIGRATION = (
             ("bash", 2, 0, "ad42aa37980e5efe0dcca99a4768fbfd4a9d7f369ca49d07efaaf545f3305766"),
             ("bash", 38, 0, "32fd0227fed39fe2a0a6216b76064fe0ce50acaf0d1b779ed30375aa02e19210"),
             ("bash", 1, 0, "89290f90b8e05eda88abed72184e8ca7911f7c58071e03c08618f6ea35805a8d"),
+        ),
+    },
+    {
+        "source": "content/operations/wireshark-fun.md",
+        "page": "operations/wireshark-fun/index.html",
+        "blocks": (
+            ("bash", 1, 0, "a736dc6f5a07dc38f972bd264cfd6ff193776b6f2dff0f7b3a58848182557b8c"),
+            ("bash", 11, 0, "da5891046b7e5bde2e34718766b191996d1bcb75497cd3f54491c5814e8de742"),
+            ("bash", 15, 0, "0eff150a25376431d5766ca2b22858a433261581d11d9e5115b3f01057952214"),
         ),
     },
 )

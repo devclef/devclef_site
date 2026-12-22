@@ -11,6 +11,7 @@ tags = ["configuration"]
 
 Set your bash history to unlimited by adding the following to ~/.bashrc:  
 
-    :::bash  
-    export HISTFILESIZE=  
-    export HISTSIZE=  
+{% code(language="bash") %}
+export HISTFILESIZE=  
+export HISTSIZE=  
+{% end %}
