@@ -1,5 +1,6 @@
 """Tests for tools/new_post.py, run against a temporary fixture repository."""
 import datetime
+import os
 import shutil
 import subprocess
 import sys
@@ -139,6 +140,18 @@ class NewPostTest(unittest.TestCase):
         fm, _ = front_matter(self.post(slug="my-slug-2"))
         self.assertEqual(fm["slug"], "my-slug-2")
         self.assert_fails_clean("Whatever", "code", "--slug", "My Slug")
+
+    def test_overlong_slug_filename_fails_without_output(self):
+        name_max = os.pathconf(self.repo / "content" / "code", "PC_NAME_MAX")
+        slug = "a" * (name_max - len(".md") + 1)
+        self.assertGreater(len((slug + ".md").encode("utf-8")), name_max)
+        r = self.assert_fails_clean(
+            "Hello", "code", "--slug", slug, "--date", "2030-01-02"
+        )
+        self.assertIn("--slug", r.stderr)
+        self.assertNotIn(
+            slug + ".md", os.listdir(self.repo / "content" / "code")
+        )
 
     def test_empty_or_invalid_slug_fails_without_output(self):
         self.assert_fails_clean("!!!", "code", "--date", "2030-01-02")
