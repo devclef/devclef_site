@@ -41,11 +41,20 @@ class AboutAndNotFoundTests(unittest.TestCase):
                 self.assertIn(link, _current_items(doc))
 
         _, body = helpers.front_matter("content/about.md")
-        self.assertEqual(body.strip(), "")
-        main = doc.find_by_id("main")
-        self.assertIsNotNone(main)
-        self.assertEqual(main.text.strip(), "About")
-        self.assertIsNone(main.find_by_class("about-body"))
+        body = body.strip()
+        about = doc.find_by_class("about")
+        self.assertIsNotNone(about)
+        self.assertEqual(
+            [h.text.strip() for h in about.find_all("h1")], ["About"]
+        )
+        prose = about.find_by_class("prose")
+        if body:
+            self.assertIsNotNone(prose)
+            first = body.splitlines()[0].lstrip("# ").strip()
+            self.assertIn(first[:20], prose.text)
+        else:
+            self.assertIsNone(prose)
+            self.assertIsNone(about.find_by_class("about-body"))
 
         for name in (
             "post-meta",
@@ -57,11 +66,10 @@ class AboutAndNotFoundTests(unittest.TestCase):
             "chips",
             "projects",
         ):
-            self.assertIsNone(main.find_by_class(name), name)
-        self.assertEqual(main.find_all("time"), [])
-        self.assertEqual(main.find_all("ul"), [])
+            self.assertIsNone(about.find_by_class(name), name)
+        self.assertEqual(about.find_all("time"), [])
         for word in ("Older", "Newer", "Edit", "Projects"):
-            self.assertNotIn(word, main.text)
+            self.assertNotIn(word, about.text)
 
     def test_404_shell_and_recovery_link(self):
         doc = _load("/404.html")
@@ -74,11 +82,20 @@ class AboutAndNotFoundTests(unittest.TestCase):
         self.assertEqual(skip.attr("href"), "#" + main.attr("id"))
         self.assertEqual(_current_items(doc), [])
 
-        h1s = doc.find_all("h1")
-        self.assertEqual([h.text.strip() for h in h1s], ["Nothing here."])
-        self.assertEqual(len(main.find_all("p")), 1)
-        links = [a for a in main.find_all("a") if a.attr("href") == "/"]
+        wrap = doc.find_by_class("not-found")
+        self.assertIsNotNone(wrap)
+        self.assertEqual(
+            [h.text.strip() for h in wrap.find_all("h1")], ["Nothing here."]
+        )
+        paras = wrap.find_all("p")
+        self.assertEqual(len(paras), 1)
+        links = [a for a in wrap.find_all("a") if a.attr("href") == "/"]
         self.assertEqual(len(links), 1)
+        self.assertEqual(links[0].text.strip(), "Back to the writing index")
+        self.assertEqual(
+            paras[0].text.replace(links[0].text, "").strip(),
+            "This page does not exist.",
+        )
 
 
 if __name__ == "__main__":
