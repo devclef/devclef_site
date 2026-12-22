@@ -244,16 +244,16 @@ class LoadTomlTests(unittest.TestCase):
         self.addCleanup(self._patch.stop)
 
     def test_next_config_used_when_present(self):
-        (self.root / "config.toml").write_text('theme = "terminus"\n', encoding="utf-8")
+        (self.root / "config.toml").write_text('theme = "live-theme"\n', encoding="utf-8")
         (self.root / "config.next.toml").write_text('theme = "night"\n', encoding="utf-8")
         config = helpers.load_toml()
         self.assertEqual(config["theme"], "night")
         self.assertEqual(helpers.config_file().name, "config.next.toml")
 
     def test_live_config_used_when_next_absent(self):
-        (self.root / "config.toml").write_text('theme = "terminus"\n', encoding="utf-8")
+        (self.root / "config.toml").write_text('theme = "live-theme"\n', encoding="utf-8")
         config = helpers.load_toml()
-        self.assertEqual(config["theme"], "terminus")
+        self.assertEqual(config["theme"], "live-theme")
         self.assertEqual(helpers.config_file().name, "config.toml")
 
     def test_each_call_returns_a_fresh_dict(self):

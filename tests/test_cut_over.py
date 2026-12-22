@@ -1,6 +1,7 @@
 """Cut-over tests: config.toml is the Night config and the live build is Night."""
 from __future__ import annotations
 
+import subprocess
 import unittest
 from html.parser import HTMLParser
 
@@ -11,6 +12,10 @@ from tests.site_helpers import (
     site_dir,
     topic_sections,
 )
+
+# Tracked paths that may still name the old theme: owner-only files and this test.
+NAME_ALLOWED_PREFIXES = (".kiro/", ".github/")
+NAME_ALLOWED_FILES = ("CLAUDE.md", "tests/test_cut_over.py")
 
 TERMINUS_KEYS = (
     "ignored_content",
@@ -90,6 +95,38 @@ class FrontMatterTests(unittest.TestCase):
                 self.assertIn("description", data)
                 self.assertEqual(data.get("sort_by"), "date")
                 self.assertEqual(data.get("template"), "section.html")
+
+
+class TerminusTests(unittest.TestCase):
+    def test_no_terminus_theme_folder(self):
+        self.assertFalse(repo_path("themes/terminus").exists())
+        names = sorted(p.name for p in repo_path("themes").iterdir())
+        self.assertEqual(names, ["night"])
+
+    def test_no_gitmodules_entry(self):
+        gitmodules = repo_path(".gitmodules")
+        if gitmodules.exists():
+            self.assertNotIn("terminus", gitmodules.read_text(encoding="utf-8"))
+
+    def test_no_tracked_file_names_terminus(self):
+        if not repo_path(".git").exists():
+            self.skipTest("not a git checkout")
+        listed = subprocess.run(
+            ["git", "ls-files", "-z"],
+            cwd=repo_path("."),
+            check=True,
+            capture_output=True,
+        ).stdout.decode("utf-8")
+        paths = [p for p in listed.split("\0") if p]
+        self.assertEqual([p for p in paths if "terminus" in p], [])
+        for rel in paths:
+            if rel.startswith(NAME_ALLOWED_PREFIXES) or rel in NAME_ALLOWED_FILES:
+                continue
+            path = repo_path(rel)
+            if not path.is_file():
+                continue
+            with self.subTest(file=rel):
+                self.assertNotIn(b"terminus", path.read_bytes())
 
 
 class BuiltSiteTests(unittest.TestCase):
