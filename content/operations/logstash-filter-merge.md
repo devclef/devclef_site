@@ -33,134 +33,137 @@ In my setup I also group all my merges in a single conditional at the bottom of 
 
 Here is an example configuration doing the above. 
 
-    :::code
-    input {
-      file {
-        type => example
-        path => "/tmp/exampleData.log"
-      }
-    }
-    
-    filter {
-    
-    #work around for event bug, add tags to events I want to track.
-      if [type] == "example" {
-        if "a" == [message] {
-          mutate {
-            add_tag => "A"
-          }
-        }
-        if "b" == [message] {
-          mutate {
-            add_tag => "B"
-          }
-        }
-    
-    ###Other filters/configuration ### 
+{% code(language="code") %}
+input {
+  file {
+    type => example
+    path => "/tmp/exampleData.log"
+  }
+}
 
-    #merges
-        merge {
-          tags => "A"
-          key => "key-A"
-          order => "first"
-          merge_tag => "mergeTagA"
-          period => 5 
-        }
-        merge {
-          tags => "B"
-          key => "key-A"
-          merge_tag => "mergeTagB"
-          order => "last"
-        }
-      }
+filter {
 
-    #Remove the temp tags    
+#work around for event bug, add tags to events I want to track.
+  if [type] == "example" {
+    if "a" == [message] {
       mutate {
-        remove_tag => ["A","B"] 
+        add_tag => "A"
       }
     }
-    
-    output {
-      stdout {
-        codec => rubydebug
+    if "b" == [message] {
+      mutate {
+        add_tag => "B"
       }
     }
+
+###Other filters/configuration ### 
+
+#merges
+    merge {
+      tags => "A"
+      key => "key-A"
+      order => "first"
+      merge_tag => "mergeTagA"
+      period => 5 
+    }
+    merge {
+      tags => "B"
+      key => "key-A"
+      merge_tag => "mergeTagB"
+      order => "last"
+    }
+  }
+
+#Remove the temp tags    
+  mutate {
+    remove_tag => ["A","B"] 
+  }
+}
+
+output {
+  stdout {
+    codec => rubydebug
+  }
+}
+{% end %}
     
 
 Sending this data:
 
-    :::code
-    [dopey@dopey ~]# cat a
-    a
-    a
-    b
-    c
-    d
-    [dopey@dopey ~]# 
+{% code(language="code") %}
+[dopey@dopey ~]# cat a
+a
+a
+b
+c
+d
+[dopey@dopey ~]# 
+{% end %}
 
 Here is the result:
 
-    :::code
-    {
-           "message" => "a",
-          "@version" => "1",
-        "@timestamp" => "2014-08-01T13:45:36.729Z",
-              "type" => "example",
-              "host" => "dopey.io",
-              "path" => "/tmp/exampleData.log",
-              "tags" => []
-    }
-    {
-           "message" => "a",
-          "@version" => "1",
-        "@timestamp" => "2014-08-01T13:45:36.747Z",
-              "type" => "example",
-              "host" => "dopey.io",
-              "path" => "/tmp/exampleData.log",
-              "tags" => []
-    }
-    {
-           "message" => "b",
-          "@version" => "1",
-        "@timestamp" => "2014-08-01T13:45:36.750Z",
-              "type" => "example",
-              "host" => "dopey.io",
-              "path" => "/tmp/exampleData.log",
-              "tags" => []
-    }
-    {
-           "message" => "c",
-          "@version" => "1",
-        "@timestamp" => "2014-08-01T13:45:36.753Z",
-              "type" => "example",
-              "host" => "dopey.io",
-              "path" => "/tmp/exampleData.log"
-    }
-    {
-           "message" => "d",
-          "@version" => "1",
-        "@timestamp" => "2014-08-01T13:45:36.758Z",
-              "type" => "example",
-              "host" => "dopey.io",
-              "path" => "/tmp/exampleData.log"
-    }
-    #New merged event below.
-    {
-                "@version" => "1",
-              "@timestamp" => "2014-08-01T13:45:36.750Z",
-                  "source" => "dopey.io",
-               "merge.key" => "key-A",
-        "merge.time_delta" => 0.003,
-                 "message" => "a",
-                    "type" => "example",
-                    "host" => "dopey.io",
-                    "path" => "/tmp/exampleData.log",
-                    "tags" => [
-            [0] "mergeTagA",
-            [1] "mergeTagB"
-        ],
-               "message-2" => "b"
-    }
+{% code(language="code") %}
+{
+       "message" => "a",
+      "@version" => "1",
+    "@timestamp" => "2014-08-01T13:45:36.729Z",
+          "type" => "example",
+          "host" => "dopey.io",
+          "path" => "/tmp/exampleData.log",
+          "tags" => []
+}
+{
+       "message" => "a",
+      "@version" => "1",
+    "@timestamp" => "2014-08-01T13:45:36.747Z",
+          "type" => "example",
+          "host" => "dopey.io",
+          "path" => "/tmp/exampleData.log",
+          "tags" => []
+}
+{
+       "message" => "b",
+      "@version" => "1",
+    "@timestamp" => "2014-08-01T13:45:36.750Z",
+          "type" => "example",
+          "host" => "dopey.io",
+          "path" => "/tmp/exampleData.log",
+          "tags" => []
+}
+{
+       "message" => "c",
+      "@version" => "1",
+    "@timestamp" => "2014-08-01T13:45:36.753Z",
+          "type" => "example",
+          "host" => "dopey.io",
+          "path" => "/tmp/exampleData.log"
+}
+{
+       "message" => "d",
+      "@version" => "1",
+    "@timestamp" => "2014-08-01T13:45:36.758Z",
+          "type" => "example",
+          "host" => "dopey.io",
+          "path" => "/tmp/exampleData.log"
+}
+#New merged event below.
+{
+            "@version" => "1",
+          "@timestamp" => "2014-08-01T13:45:36.750Z",
+              "source" => "dopey.io",
+           "merge.key" => "key-A",
+    "merge.time_delta" => 0.003,
+             "message" => "a",
+                "type" => "example",
+                "host" => "dopey.io",
+                "path" => "/tmp/exampleData.log",
+                "tags" => [
+        [0] "mergeTagA",
+        [1] "mergeTagB"
+    ],
+           "message-2" => "b"
+}
+{% end %}
   
 
 Some future improvements before I submit it to the logstash-contrib:

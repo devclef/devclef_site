@@ -21,25 +21,26 @@ Logstash leverages grok which has many prebuilt patterns that make standardized 
 
 Start off with the raw logs going into logstash. Find the field you'd like to build a pattern for to better tag/break down. i.e. 'message' field. Take that field to the grok debugger and build your pattern. Once you have your pattern build your config.
 
-    :::bash
-    input {
-      syslog {
-        type => syslog
-        port => 2514
-      }
+{% code(language="bash") %}
+input {
+  syslog {
+    type => syslog
+    port => 2514
+  }
+}
+
+filter {
+
+  if [type] == "syslog" {
+    grok {
+      break_on_match => "true"
+      match => [ "message", "%{TIMESTAMP_ISO8601:timestamp} %{GREEDYDATA:junk} took '%{NUMBER:response_time:int}' ms%{GREEDYDATA:junk}Stuff Made = %{NUMBER:stuff_made:int}%{GREEDYDATA:junk}Things made = %{NUMBER:things_made:int}%{GREEDYDATA:junk}"]
+      add_tag => [ "stuff", "things" ]
+      tag_on_failure => []
     }
-    
-    filter {
-    
-      if [type] == "syslog" {
-        grok {
-          break_on_match => "true"
-          match => [ "message", "%{TIMESTAMP_ISO8601:timestamp} %{GREEDYDATA:junk} took '%{NUMBER:response_time:int}' ms%{GREEDYDATA:junk}Stuff Made = %{NUMBER:stuff_made:int}%{GREEDYDATA:junk}Things made = %{NUMBER:things_made:int}%{GREEDYDATA:junk}"]
-          add_tag => [ "stuff", "things" ]
-          tag_on_failure => []
-        }
-      }
-    }
+  }
+}
+{% end %}
 
 
 Pretty simple config, things I bashed my head against:
@@ -52,8 +53,9 @@ Pretty simple config, things I bashed my head against:
 
 Handy commands to use with ElasticSearch:
 
-    :::bash
-    curl -XDELETE 'http://localhost:9200/dopeysIndex*/'
+{% code(language="bash") %}
+curl -XDELETE 'http://localhost:9200/dopeysIndex*/'
+{% end %}
 
 I initially set logstash up, configured the syslog plugin and pumped everything into it -- a few months ago. The result? A *ton* of logs, but not very usable. I could search over a large set but I couldn't graph response time, error codes, or anything of real use. It was a very good method of consuming large amounts of disk space though:). The above command lets you delete indexes. Either rotate older indexes or wipe out everything. Be careful though, kibana-int holds your dashboards and you can just as easily delete it ;).  I wrote another page on using snapshots to backup data in general, or specific indexes such as kibana-int [here](/elasticsearch-snapshot.html) . 
 

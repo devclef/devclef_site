@@ -111,6 +111,32 @@ MIGRATION = (
             ("ruby", 21, 0, "066ec7398e5ba98c891623254d1780088d003b32bd63675007f9403723a8628c"),
         ),
     },
+    {
+        "source": "content/operations/logstash-filter-merge.md",
+        "page": "operations/logstash-filter-merge/index.html",
+        "blocks": (
+            ("code", 51, 0, "1e450d5b1d2baed54bec1bc06da6b4c86e78503ca3ebb6a4403b94c2d9da481c"),
+            ("code", 7, 0, "46a734923ce75324deaedd82d9b3f8453806d37a68fb4aa28efeb267a0690bce"),
+            ("code", 60, 0, "68e23ed88a141d37a4107ce68909991df48befe92521e1ed8f0158a50e392b1b"),
+        ),
+    },
+    {
+        "source": "content/operations/logstash-learnings.md",
+        "page": "operations/logstash-learnings/index.html",
+        "blocks": (
+            ("bash", 18, 0, "685ed09806970839281d3802ad8ece5fe629951271bcf7810ad817b7bd876c7a"),
+            ("bash", 1, 0, "b5ab9f11fe0e36466eed59e6144a411bea64336b107aff0abac21839584848ab"),
+        ),
+    },
+    {
+        "source": "content/operations/logstash-rabbitmq-integration.md",
+        "page": None,
+        "blocks": (
+            ("code", 9, 0, "a694cd5b7d9f909b0965184adcc2b4049a34d7026415d671e0a3d5f1ea473fbf"),
+            ("code", 12, 0, "4f611a149a1999170a3f21fb2bf50d4b93f80d720499adba05147daef49bc68a"),
+            ("code", 2, 0, "106c9f2a4a1ded06589b24a2b1d5ce708aef5e3bbb2a6083e688b611480948fb"),
+        ),
+    },
 )
 
 LEGACY_MARKER = re.compile(r"^\s*:::\w+", re.MULTILINE)

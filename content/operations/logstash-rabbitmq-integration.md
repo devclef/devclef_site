@@ -20,33 +20,35 @@ Log/Data inputs -> LS(No filters) -> RabbitMQ -> LS Indexers(filtering) -> Elast
 
 RabbitMQ output configuration:
 
-    :::code
-    rabbitmq {
-        exchange => "logstash-rabbitmq"
-        exchange_type => "direct"
-        key => "logstash-key"
-        host => ""
-        workers => 4
-        durable => true
-        persistent => true
-    }
+{% code(language="code") %}
+rabbitmq {
+    exchange => "logstash-rabbitmq"
+    exchange_type => "direct"
+    key => "logstash-key"
+    host => ""
+    workers => 4
+    durable => true
+    persistent => true
+}
+{% end %}
 
 
 RabbitMQ input configuration:
 
-    :::code
-    rabbitmq {
-        host => ""
-        queue => "logstash-queue"
-        durable => true
-        key => "logstash-key"
-        exchange => "logstash-rabbitmq"
-        threads => 3
-        prefetch_count => 50
-        port => 5672
-        user => ""
-        password => ""
-    }
+{% code(language="code") %}
+rabbitmq {
+    host => ""
+    queue => "logstash-queue"
+    durable => true
+    key => "logstash-key"
+    exchange => "logstash-rabbitmq"
+    threads => 3
+    prefetch_count => 50
+    port => 5672
+    user => ""
+    password => ""
+}
+{% end %}
 
 Key values:
 
@@ -65,9 +67,10 @@ RabbitMQ Tuning
 
 At first it would appear the bottleneck with on the RabbitMQ server. Checking iotop one would find *allot* of disk I/O. RabbitMQ has some great writeups aboutwhy and when it writes to disk [here](http://www.rabbitmq.com/blog/2011/01/20/rabbitmq-backing-stores-databases-and-disks/). In short, since message acknowledgement is enabled every message is written to disk. This does not mean every message is read from disk, which you can observe from iotop. Lotsof writing, no reading. RabbitMQ will eventually start reading from disk if the queue gets large enough and RabbitMQ consumes enough of system memory. I added the following configuration to discourage RabbitMQ from this behaviour:
 
-    :::code
-    {vm_memory_high_watermark, 0.8},
-    {vm_memory_high_watermark_paging_ratio, 0.8}
+{% code(language="code") %}
+{vm_memory_high_watermark, 0.8},
+{vm_memory_high_watermark_paging_ratio, 0.8}
+{% end %}
 
 This is the only configuration I've done thus far with RabbitMQ, and after the Logstash tuning below it may not even be needed. RabbitMQ is fast, and I don't expect it to be my bottleneck anytime soon.
 
