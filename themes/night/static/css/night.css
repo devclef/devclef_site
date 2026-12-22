@@ -478,3 +478,12 @@ body {
   margin: 0;
   color: var(--text-soft);
 }
+
+.not-found a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.not-found a:hover {
+  color: var(--accent-hover);
+}
