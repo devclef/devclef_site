@@ -1,1 +1,2 @@
-<figure class="code-block"><figcaption class="code-lang">{{ language | default(value="text") | escape }}</figcaption><pre><code>{{ body | escape | safe }}</code></pre></figure>
+{%- set text = body | trim_start_matches(pat="\n") | trim_end_matches(pat="\n") -%}
+<figure class="code-block" data-language="{{ language | default(value="text") | escape }}"><figcaption><span class="code-language">{{ language | default(value="text") | escape }}</span></figcaption><pre><code>{{ text | escape | safe }}</code></pre></figure>

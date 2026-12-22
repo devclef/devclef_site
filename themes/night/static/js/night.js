@@ -6,7 +6,7 @@
   var blocks = document.querySelectorAll("figure.code-block");
   Array.prototype.forEach.call(blocks, function (block) {
     var code = block.querySelector("pre code");
-    var header = block.querySelector(".code-lang");
+    var header = block.querySelector("figcaption");
     if (!code || !header || block.querySelector(".code-copy")) {
       return;
     }

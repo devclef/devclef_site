@@ -1060,7 +1060,7 @@ pre,
   overflow: hidden;
 }
 
-.code-lang {
+.code-block figcaption {
   display: flex;
   align-items: center;
   justify-content: space-between;
