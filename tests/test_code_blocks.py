@@ -53,6 +53,64 @@ MIGRATION = (
             ("bash", 29, 0, "08ce80b368336b277d18db5dc7557981316b7d29de18def1b8dadeba4cb27e47"),
         ),
     },
+    {
+        "source": "content/operations/add-wpa_supplicant-to-systemd.md",
+        "page": "operations/add-wpa-supplicant-to-systemd/index.html",
+        "blocks": (
+            ("bash", 13, 0, "e3d664c8a7576b3166ed8861b2562a97ec1f341c5e30ce4ed4f06b26beba016f"),
+            ("bash", 19, 0, "67ea3e083a2a057083ce197c116425b16d3b12458722a1128857b58c2679eabe"),
+            ("bash", 7, 0, "62049aa2b67f32805262b74553d8119c29b12e3b042b5f64941e21577b5df461"),
+            ("bash", 39, 0, "984e50a3a0536d02f44406dacdb7d967470b846ae50b7ff019502a696e28c227"),
+            ("bash", 31, 0, "d7a512730a1bc4feb70a31d7b0e1e9251254a200916c98efb6c47a5e9c400b28"),
+        ),
+    },
+    {
+        "source": "content/operations/configuring-irssi.md",
+        "page": "operations/configuring-irssi/index.html",
+        "blocks": (
+            ("bash", 10, 0, "caa3dd1b676b3332b71cff8f73a8142d3138123ee5b86f995dfde214e1a5ea3a"),
+            ("bash", 5, 0, "ac23507899d5da2806574b30f8c0048efbe2729d2cf31ab517e164c6de6293a8"),
+            ("bash", 4, 0, "30809eb2076fe47ae21881a6a8de251c6f5e2f3bba6201d49c14d2ee421ef528"),
+            ("bash", 7, 0, "eecf1611bbe100d6d708734fcf07a44ef90806b0ed34b25a06e7a8cd793db7a0"),
+            ("bash", 25, 0, "7af1f29c492f99d5613bb6bb53f8ae82a8c59e1f08cfc20dd8c0d0bcb9c47e5c"),
+            ("bash", 20, 0, "eaebd24890bf06b8191b8484f8f11f2f1a4294ab5d99b4dfc7931ca1be6d1cae"),
+        ),
+    },
+    {
+        "source": "content/operations/elastic-search-snapshots.md",
+        "page": "operations/elasticsearch-snapshot/index.html",
+        "blocks": (
+            ("bash", 7, 0, "585f34c43ba4a7facdc512b038dc2b64842059dbfdc1066fee95ad35675a78dc"),
+            ("bash", 5, 0, "1e3411924716893ce4548579244c21f609fc974a67791b2e9f50ba55d745e85d"),
+            ("bash", 7, 0, "e5095727576723d250fb670e67f2cc6610f3895818b751f8adca5ca0fd854e98"),
+            ("bash", 25, 0, "c6c32b51a343b1a1aa949b23fc2a11091715c04c22f682f1a1302e0a6473ab22"),
+            ("bash", 6, 0, "3f205395fb15f2dd784340234046b49ef5347477a6c12021d45c57b295f18b86"),
+        ),
+    },
+    {
+        "source": "content/operations/garmin-elk.md",
+        "page": "operations/garmin-elk/index.html",
+        "blocks": (
+            ("bash", 8, 0, "1ce35170ab9692707a1947bb460cc43ea610faa6ea68298fed50d27ac7aa7f88"),
+            ("bash", 16, 0, "7d04babbdd2cf35aa1d7c0221d37fd98495600ce870c8ac01fcc9d03f11d8a8b"),
+            ("bash", 18, 0, "93122e88961bd2eea666ce3ce9e548f56e0422905b1cfdad9a53c309e7849cc2"),
+        ),
+    },
+    {
+        "source": "content/operations/logstash-filter-alert.md",
+        "page": "operations/logstash-filter-alert/index.html",
+        "blocks": (
+            ("bash", 15, 0, "afe081f4608ca4fb57dedeb94b915a4e46b027b31a48354843f7cc1ea461eb64"),
+            ("bash", 10, 0, "50338cb84c0f966b59351012728bd177419b3d5c19b5896315971f6e0da8fac8"),
+            ("bash", 10, 0, "e873f80e32424b64bac57293a87375614b580c28b41fa5a60682ec1ce2d65d54"),
+            # The original first line had two leading spaces. Zola trims the
+            # shortcode body, so the built block starts without them: hash and
+            # indent below are of that text, the other lines are unchanged.
+            ("bash", 8, 0, "bda4f4e0c95555c9c4f013aef0c64f90d681074d0fffc527bc12294301030d45"),
+            ("bash", 12, 0, "fbb18df658aeea1ec657741c1863e549e3b04051195a9748c4811faeb626792c"),
+            ("ruby", 21, 0, "066ec7398e5ba98c891623254d1780088d003b32bd63675007f9403723a8628c"),
+        ),
+    },
 )
 
 LEGACY_MARKER = re.compile(r"^\s*:::\w+", re.MULTILINE)
