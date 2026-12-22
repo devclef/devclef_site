@@ -1,0 +1,81 @@
+"""Cut-over tests: config.toml is the Night config and the live build is Night."""
+from __future__ import annotations
+
+import unittest
+from html.parser import HTMLParser
+
+from tests.site_helpers import load_toml, repo_path, site_dir
+
+TERMINUS_KEYS = (
+    "ignored_content",
+    "main_menu",
+    "socials",
+    "author",
+    "responsive_images",
+)
+
+
+def _taxonomies(config):
+    return [tax for tax in config.get("taxonomies", []) if isinstance(tax, dict)]
+
+
+class _StylesheetLinks(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.hrefs = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "link":
+            return
+        values = dict(attrs)
+        rel = (values.get("rel") or "").lower().split()
+        if "stylesheet" in rel and values.get("href"):
+            self.hrefs.append(values["href"])
+
+    handle_startendtag = handle_starttag
+
+
+class ConfigTests(unittest.TestCase):
+    def test_live_config_uses_night(self):
+        self.assertEqual(load_toml("config.toml")["theme"], "night")
+
+    def test_next_config_is_gone(self):
+        self.assertFalse(repo_path("config.next.toml").exists())
+
+    def test_terminus_only_keys_are_gone(self):
+        config = load_toml("config.toml")
+        extra = config.get("extra", {})
+        for key in TERMINUS_KEYS:
+            with self.subTest(key=key):
+                self.assertNotIn(key, config)
+                self.assertNotIn(key, extra)
+        names = [tax.get("name") for tax in _taxonomies(config)]
+        self.assertNotIn("categories", names)
+
+    def test_next_site_keys_are_kept(self):
+        config = load_toml("config.toml")
+        self.assertIs(config.get("generate_feeds"), True)
+        self.assertEqual(config.get("feed_filenames"), ["atom.xml"])
+        tags = [tax for tax in _taxonomies(config) if tax.get("name") == "tags"]
+        self.assertEqual(len(tags), 1)
+        self.assertIs(tags[0].get("feed"), False)
+        self.assertIn("archive_after_years", config.get("extra", {}))
+
+
+class BuiltSiteTests(unittest.TestCase):
+    def test_live_build_is_night(self):
+        root = site_dir()
+        parser = _StylesheetLinks()
+        parser.feed((root / "index.html").read_text(encoding="utf-8"))
+        parser.close()
+        self.assertTrue(
+            any(href.endswith("/css/night.css") for href in parser.hrefs),
+            parser.hrefs,
+        )
+        for rel in ("about/index.html", "atom.xml", "404.html"):
+            with self.subTest(file=rel):
+                self.assertTrue((root / rel).is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()
