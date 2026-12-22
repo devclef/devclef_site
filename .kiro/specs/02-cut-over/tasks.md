@@ -65,7 +65,7 @@
     - `python3 -m unittest tests.test_topics tests.test_cut_over -q` passes.
   - _Requirements: R3.1, R3.2, R3.3, R3.4, R3.5, R4.1_
 
-- [ ] 4. Update README.md for the single Night site
+- [x] 4. Update README.md for the single Night site
   - Agent: `dev` · Depends on: 2, 3
   - Scope: `README.md`, `tests/test_cut_over.py`
   - Design: `design.md` headings "R6 README.md describes the site as it is", "Tests"
