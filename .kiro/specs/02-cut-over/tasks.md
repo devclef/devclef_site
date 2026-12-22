@@ -25,7 +25,7 @@
   internal links, every path in `scripts/urls.txt`, and the tests. Run only
   targeted checks while working; the Task Runner runs the full check.
 
-- [ ] 1. Switch config.toml to the Night config and add the config tests
+- [x] 1. Switch config.toml to the Night config and add the config tests
   - Agent: `dev` · Depends on: none
   - Scope: `config.toml`, `config.next.toml`, `tests/test_cut_over.py`
   - Design: `design.md` headings "R1 One configuration", "R5 Published URLs", "Tests"
