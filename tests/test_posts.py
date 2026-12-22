@@ -71,6 +71,15 @@ class PostPageTests(unittest.TestCase):
                 self.assertLess(i_back, i_meta)
                 self.assertLess(i_meta, i_h1)
                 self.assertLess(i_h1, i_body)
+                notes_direct = [
+                    i for i, c in enumerate(kids) if c.has_class("archive-note")
+                ]
+                notes_all = article.find_all(class_="archive-note")
+                self.assertLessEqual(len(notes_direct), 1)
+                self.assertEqual(len(notes_direct), len(notes_all))
+                if notes_direct:
+                    self.assertLess(i_h1, notes_direct[0])
+                    self.assertLess(notes_direct[0], i_body)
                 after = kids[i_body + 1:]
                 self.assertGreaterEqual(len(after), 1)
                 nav_idx = [
@@ -291,20 +300,20 @@ class PostFootTests(unittest.TestCase):
         self.assertEqual(len(by_url), len(ordered))
         # Boundaries.
         tuba = _by_path("tuba/tuba_trainer.md")
-        if ordered[0] is not None and ordered[0]["relative_path"] == tuba["relative_path"]:
-            _, article = _article(tuba)
-            _, older, newer = _cards(article)
-            self.assertIsNone(newer)
-            self.assertTrue(
-                older.attr("href").endswith(
-                    helpers.expected_url(_by_path("operations/garmin-elk.md"))
-                )
+        self.assertEqual(ordered[0]["relative_path"], tuba["relative_path"])
+        _, article = _article(tuba)
+        _, older, newer = _cards(article)
+        self.assertIsNone(newer)
+        self.assertTrue(
+            older.attr("href").endswith(
+                helpers.expected_url(_by_path("operations/garmin-elk.md"))
             )
+        )
         hello = _by_path("operations/hello-world.md")
-        if ordered[-1]["relative_path"] == hello["relative_path"]:
-            _, article = _article(hello)
-            _, older, _ = _cards(article)
-            self.assertIsNone(older)
+        self.assertEqual(ordered[-1]["relative_path"], hello["relative_path"])
+        _, article = _article(hello)
+        _, older, _ = _cards(article)
+        self.assertIsNone(older)
 
     def test_equal_date_order_and_draft_exclusion(self):
         ordered = _ordered()
