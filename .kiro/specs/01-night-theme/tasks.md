@@ -72,7 +72,7 @@
     - The existing `template`, `sort_by`, `paginate_by` and `transparent` keys remain unchanged in `content/**/_index.md`; `bash scripts/check.sh` passes.
   - _Requirements: R4.1, R4.2, R4.3, R4.4, R13.4_
 
-- [ ] 5. Add the About and Not found pages
+- [x] 5. Add the About and Not found pages
   - Agent: `dev` · Depends on: 4
   - Scope: `content/about.md`, `themes/night/templates/about.html`, `themes/night/templates/404.html`, `themes/night/static/css/night.css`, `tests/test_about_404.py`
   - Design: `design.md` headings "R8 About and Not found" and "Tests"; `design/README.md` headings "About (`/about/`)" and "Not found (`404.html`)"
