@@ -187,6 +187,88 @@ bash scripts/zola.sh --config config.next.toml serve --drafts
 Both `--config config.next.toml` commands are conditional on that file being
 present; a normal build with either configuration still leaves drafts out.
 
+### Publish
+
+Publishing is a deliberate edit to the post, not a flag on the create command:
+
+1. Open the new post and change its front matter from:
+
+   ```toml
+   draft = true
+   ```
+
+   to:
+
+   ```toml
+   draft = false
+   ```
+
+2. Run the full repository check:
+
+   ```bash
+   bash scripts/check.sh
+   ```
+
+   This builds both site configurations, checks internal links and the
+   published paths in `scripts/urls.txt`, and runs the complete Python test
+   suite.
+
+3. Merge the reviewed change to `main` through the repository's normal review
+   process. The existing deployment workflow publishes on a push to `main`.
+
+A normal build still omits every post whose front matter has `draft = true`.
+The `serve --drafts` preview includes it without changing the front matter.
+Changing the flag to `draft = false` is what makes the post publishable.
+
+### Topics, data, and published URLs
+
+A post is one Markdown file in a topic folder below `content/`, such as
+`content/code/my-post.md`. A topic is an immediate folder below `content/` with
+its own `_index.md`; that index holds the topic's title and other section
+metadata. The root `content/_index.md` is the home page, not a topic.
+
+The current topics are `code`, `operations`, `reef-tank`, and `tuba`.
+`reef-tank` is a real topic even while its only post is a draft. A generated
+new topic has a minimal `_index.md` with a title derived mechanically from the
+folder name. The command does not invent a topic description, colour, or body.
+
+Adding a post in an existing topic needs no edit to a template, theme, style,
+`data/` file, configuration, navigation, or URL list. For a new topic, the
+command creates the folder, its minimal `_index.md`, and the post together.
+Existing post filenames and slugs stay unchanged. The create command never
+edits an existing topic index or any of these other files.
+
+`data/projects.toml` and `data/now.toml` are owner-written inputs to the
+templates, not inputs to `tools/new_post.py`. The command neither reads nor
+writes either file.
+
+- `data/projects.toml` drives the home page Projects section. Each
+  `[[project]]` entry requires `name` and `url`. `description` and `language`
+  are optional; when either is absent, its page element is omitted rather than
+  filled in. In particular, a missing project description is left empty and
+  is not invented.
+- `data/now.toml` supplies the Now note. Empty `text` hides the block, even
+  when `updated` is present, so the current empty `text` is intentional.
+
+`scripts/urls.txt` records the paths the site has published, and
+`bash scripts/check.sh` checks every listed path against every build. A build
+that drops or renames one of those paths fails. The create command does not
+edit the list. The owner records a newly published path through the owner-only
+process; agents leave `scripts/urls.txt` unchanged.
+
+A post's URL is permanent and has the topic-plus-slug form:
+
+```text
+/<topic>/<slug>/
+```
+
+The topic folder and `slug` front matter supply those two parts. Keep both
+stable after publication, and never reuse an old post URL for different
+content. Existing posts therefore keep both their filenames and their slugs.
+See `design/README.md`, "Post — see `post.html`", item 7 for the Night post's
+`Edit this page on GitHub →` link and its use of
+`content/<path of the file>`.
+
 ## Build and run with Docker
 Build the image:
 
