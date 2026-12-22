@@ -110,7 +110,7 @@
       `bash scripts/check.sh` pass without an owner-only path change.
   - _Requirements: R4.1, R4.2, R4.3, R4.4, R4.5, R4.6, R5.1, R5.2, R5.3, R6.1, R6.2, R6.3, R6.5, R8.1, R8.2, R8.3, R8.4, R8.5_
 
-- [ ] 3. Document the writing workflow in README
+- [x] 3. Document the writing workflow in README
   - Agent: `dev` · Depends on: 2
   - Scope: `README.md` only. Insert one `## Writing` section between the
     existing `## Local development (without Docker)` and `## Build and run
