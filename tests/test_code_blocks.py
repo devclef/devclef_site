@@ -137,7 +137,47 @@ MIGRATION = (
             ("code", 2, 0, "106c9f2a4a1ded06589b24a2b1d5ce708aef5e3bbb2a6083e688b611480948fb"),
         ),
     },
+    {
+        "source": "content/operations/logstash-rabbitmq-tuning.md",
+        "page": "operations/logstash-rabbitmq-tuning/index.html",
+        "blocks": (
+            ("code", 9, 0, "a694cd5b7d9f909b0965184adcc2b4049a34d7026415d671e0a3d5f1ea473fbf"),
+            ("code", 12, 0, "4f611a149a1999170a3f21fb2bf50d4b93f80d720499adba05147daef49bc68a"),
+            ("code", 2, 0, "106c9f2a4a1ded06589b24a2b1d5ce708aef5e3bbb2a6083e688b611480948fb"),
+        ),
+    },
+    {
+        "source": "content/operations/one-usb-drive-two-partitions-much-useful.md",
+        "page": "operations/one-usb-drive-two-partitions-much-useful/index.html",
+        "blocks": (
+            ("bash", 89, 0, "03ff33d3e496de7f8525fd9dc62fb96ccbfb47f5ed6903f9f06f34c077d3508a"),
+            ("bash", 30, 0, "823c6af0f336efc728e8001b11e8dd4bd0f73a14b6858ce1919e65301004ae51"),
+            ("bash", 20, 0, "ea6070002f29d2f191d2531e164138c98f61255e79d92f24705d090a3c037836"),
+        ),
+    },
+    {
+        "source": "content/operations/varnish-and-pelican.md",
+        "page": "operations/varnish/index.html",
+        "blocks": (
+            ("bash", 61, 0, "b3c1ddd77ad47c3d4cd28dc06e1c37af87c18fd968f3b6129fa7d30485918992"),
+            ("bash", 4, 0, "c7057de1bec64c627cc9c303169e1cb3576860a8704e84b1fa49acc21a6a39be"),
+            ("bash", 5, 0, "a1c8f0e47f3996225aff23bbf4b6951ed74ace27791c4fa0195a476352c37528"),
+            # The original first line had one leading space. Zola trims the
+            # shortcode body, so the built block starts without it.
+            ("bash", 8, 0, "1d99bd2a15d6e0abbca1a127ebb6c021ce691afb7383e58d1c54947b5a8c87f6"),
+            ("bash", 2, 0, "ad42aa37980e5efe0dcca99a4768fbfd4a9d7f369ca49d07efaaf545f3305766"),
+            ("bash", 38, 0, "32fd0227fed39fe2a0a6216b76064fe0ce50acaf0d1b779ed30375aa02e19210"),
+            ("bash", 1, 0, "89290f90b8e05eda88abed72184e8ca7911f7c58071e03c08618f6ea35805a8d"),
+        ),
+    },
 )
+
+# SHA-256 of varnish-and-pelican.md as it was before conversion (git history),
+# with each `:::bash` block (marker line and code lines) taken out. Front matter,
+# `description` and prose must stay byte-for-byte the same.
+VARNISH_PROSE_SHA = "4a645a748d8c84fbb143113ad09e4305e609e8f7b0585ee054b7d08c57f0eb71"
+SHORTCODE_BLOCK = re.compile(
+    r'\{% code\(language="[^"]*"\) %\}\n.*?\n\{% end %\}\n', re.DOTALL)
 
 LEGACY_MARKER = re.compile(r"^\s*:::\w+", re.MULTILINE)
 SHORTCODE_OPEN = re.compile(r'\{%\s*code\(\s*language\s*=\s*"([^"]*)"\s*\)\s*%\}')
@@ -259,6 +299,17 @@ class CodeBlockMigration(unittest.TestCase):
                     self.assertEqual(found["label"].strip(), block[0])
                     self.assertTrue(found["pre_code"], "needs pre > code")
                     self.check_code(found["code"], block)
+
+    def test_varnish_keeps_description_and_prose(self):
+        source = (ROOT / "content/operations/varnish-and-pelican.md").read_text(encoding="utf-8")
+        self.assertEqual(sha(SHORTCODE_BLOCK.sub("", source)), VARNISH_PROSE_SHA)
+        built = (site_dir() / "operations/varnish/index.html").read_text(encoding="utf-8")
+        meta = re.findall(r'<meta\s+name="description"\s+content="([^"]*)"', built)
+        self.assertEqual([html.unescape(m) for m in meta], ["Varnish and Pelican migration fun!"])
+        text = html.unescape(built)
+        for line in ("Install varnish, included in Fedora's Main repos",
+                     'Notice the "hit deliver", compared to:'):
+            self.assertIn(line, text)
 
     def test_copy_control_is_added_by_local_script(self):
         template = (ROOT / "themes/night/templates/page.html").read_text(encoding="utf-8")
