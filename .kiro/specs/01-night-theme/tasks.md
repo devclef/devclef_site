@@ -123,7 +123,7 @@
     - `tests/test_posts.py` passes `test_post_anatomy_and_meta` for the elements built here, `test_reading_time_is_positive` and `test_prose_media_and_css_support`; `bash scripts/check.sh` passes.
   - _Requirements: R5.1, R5.2, R5.4, R13.4_
 
-- [ ] 10. Add the conditional archive note
+- [x] 10. Add the conditional archive note
   - Agent: `dev` · Depends on: 9
   - Scope: `themes/night/templates/macros/posts.html`, `themes/night/templates/page.html`, `themes/night/static/css/night.css`, `tests/test_posts.py`
   - Design: `design.md` headings "R5 Post pages", "R13 Tests over the built site" and "Tests"; `design/README.md` heading "Post — see `post.html`"
