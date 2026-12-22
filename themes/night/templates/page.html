@@ -5,14 +5,23 @@
 {% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
 
 {% block content %}
-  {%- set topic_slug = page.relative_path | split(pat="/") | first -%}
-  {%- set topic = get_section(path=topic_slug ~ "/_index.md") %}
+  {#- Transparent topics (tuba) report only the root as ancestor; then use the folder. -#}
+  {%- set ancestor = page.ancestors | last -%}
+  {%- set folders = page.relative_path | split(pat="/") -%}
+  {%- set depth = folders | length -%}
+  {%- if ancestor == "_index.md" and depth > 1 -%}
+    {%- set folder = folders | first -%}
+    {%- set ancestor = folder ~ "/_index.md" -%}
+  {%- endif -%}
+  {%- set topic = get_section(path=ancestor) -%}
+  {%- set minutes = page.reading_time -%}
+  {%- if minutes < 1 %}{% set minutes = 1 %}{% endif %}
   <article class="post">
     <a class="back-link" href="/">← All writing</a>
     <p class="post-meta">
       {%- if page.date %}<time datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%Y-%m-%d") }}</time>{% endif %}
-      <a class="post-topic" href="{{ topic.permalink }}">{{ site::topic_dot(topic=topic_slug) }}{{ topic.title }}</a>
-      <span>{{ page.reading_time }} min read</span>
+      <a class="post-topic" href="{{ topic.permalink }}">{{ site::topic_dot(topic=topic) }}{{ topic.title }}</a>
+      <span class="reading-time">{{ minutes }} min read</span>
     </p>
     <h1>{{ page.title }}</h1>
     {#- ARCHIVE SLOT: the archive note is filled by a later task. -#}
