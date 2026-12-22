@@ -183,7 +183,7 @@
     - Every built code block has the Night figure/language/pre structure and no server-rendered Copy button; both builds and `bash scripts/check.sh` pass.
   - _Requirements: R6.1, R6.2, R6.3, R9.6, R13.6_
 
-- [ ] 16. Replace the Dogecoin iframe and check third-party requests
+- [x] 16. Replace the Dogecoin iframe and check third-party requests
   - Agent: `dev` · Depends on: 15
   - Scope: `content/operations/dogecoin-mining-pool-dopeys-pool.md`, `tests/test_third_party.py`
   - Design: `design.md` headings "R11 No third-party requests" and "Tests"; `design/README.md` heading "Behaviour"
