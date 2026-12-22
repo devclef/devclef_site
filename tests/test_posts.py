@@ -55,6 +55,22 @@ class PostPageTests(unittest.TestCase):
                     topic.attr("href", "").rstrip("/").endswith(post["topic"])
                 )
 
+                kids = [c for c in article.children if c.tag is not None]
+
+                def pos(pred):
+                    idx = [i for i, c in enumerate(kids) if pred(c)]
+                    self.assertTrue(idx, "missing direct child of article.post")
+                    return idx[0]
+
+                i_back = pos(lambda c: c.has_class("back-link"))
+                i_meta = pos(lambda c: c.has_class("post-meta"))
+                i_h1 = pos(lambda c: c.tag == "h1")
+                i_body = pos(lambda c: c.has_class("post-body"))
+                self.assertLess(i_back, i_meta)
+                self.assertLess(i_meta, i_h1)
+                self.assertLess(i_h1, i_body)
+                self.assertIsNotNone(topic.find(class_="topic-dot"))
+
                 h1s = article.find_all("h1")
                 self.assertEqual(len(h1s), 1)
                 self.assertEqual(h1s[0].text.strip(), post["title"])
@@ -73,13 +89,11 @@ class PostPageTests(unittest.TestCase):
             with self.subTest(post=post["relative_path"]):
                 _, article = _article(post)
                 meta = article.find(class_="post-meta")
-                values = [
-                    READING_RE.match(span.text.strip())
-                    for span in meta.find_all("span")
-                ]
-                values = [m for m in values if m]
-                self.assertEqual(len(values), 1)
-                self.assertGreater(int(values[0].group(1)), 0)
+                spans = meta.find_all("span", class_="reading-time")
+                self.assertEqual(len(spans), 1)
+                m = READING_RE.match(spans[0].text.strip())
+                self.assertIsNotNone(m)
+                self.assertGreaterEqual(int(m.group(1)), 1)
 
     def test_prose_media_and_css_support(self):
         css = helpers.repo_path("themes/night/static/css/night.css").read_text(
@@ -92,7 +106,13 @@ class PostPageTests(unittest.TestCase):
             )
             return "\n".join(re.findall(pattern, css))
 
-        for selector in (".prose ul", ".prose ol", ".prose blockquote"):
+        for selector in (
+            ".prose ul",
+            ".prose ol",
+            ".prose h2",
+            ".prose h3",
+            ".prose blockquote",
+        ):
             with self.subTest(selector=selector):
                 self.assertIn(selector, css)
         self.assertIn("border-left", block(".prose blockquote"))
@@ -104,6 +124,40 @@ class PostPageTests(unittest.TestCase):
         self.assertIn(".prose :not(pre) > code", css)
         self.assertIn("font-family", block(".prose :not(pre) > code"))
         self.assertIn("text-decoration: underline", block(".prose a"))
+
+    def test_built_posts_cover_each_prose_element(self):
+        def inside_pre(node):
+            while node.parent is not None:
+                if node.parent.tag == "pre":
+                    return True
+                node = node.parent
+            return False
+
+        # Inline code (code outside pre) is collected too, but no published
+        # post uses it today, so it cannot be required; its CSS is covered
+        # in test_prose_media_and_css_support.
+        wanted = {"p", "list", "link", "img"}
+        seen = set()
+        for post in helpers.published_posts():
+            _, article = _article(post)
+            body = article.find(class_=["post-body", "prose"])
+            if body is None:
+                continue
+            has = set()
+            if body.find_all("p"):
+                has.add("p")
+            if body.find_all(["ul", "ol"]):
+                has.add("list")
+            if [a for a in body.find_all("a") if a.attr("href")]:
+                has.add("link")
+            if body.find_all("img"):
+                has.add("img")
+            if [c for c in body.find_all("code") if not inside_pre(c)]:
+                has.add("code")
+            seen |= has
+        self.assertEqual(
+            wanted - seen, set(), "prose elements missing from every built post"
+        )
 
 
 if __name__ == "__main__":
