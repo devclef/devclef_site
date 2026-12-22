@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import re
+import tempfile
 import unittest
+from pathlib import Path
 from typing import NamedTuple
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from tests.site_helpers import (
     expected_url,
@@ -35,6 +37,17 @@ LOADING_RELS = frozenset(
         "preconnect",
         "dns-prefetch",
         "manifest",
+    }
+)
+# The link relations that name a theme asset: a file the build must hold.
+ASSET_RELS = frozenset(
+    {
+        "stylesheet",
+        "icon",
+        "apple-touch-icon",
+        "mask-icon",
+        "preload",
+        "modulepreload",
     }
 )
 # Attributes that load a resource only on these elements.
@@ -92,10 +105,14 @@ class Reference(NamedTuple):
     url: str
 
 
+def clean_url(url):
+    """Trim a URL, drop tabs and newlines, and read "\\" as "/", as browsers do."""
+    return re.sub(r"[\t\r\n]", "", url.strip()).replace("\\", "/")
+
+
 def is_external(url):
     """True unless a URL is relative, a data: URL or on https://devclef.com."""
-    # Browsers trim the URL, drop tabs and newlines, and read "\\" as "/".
-    url = re.sub(r"[\t\r\n]", "", url.strip()).replace("\\", "/")
+    url = clean_url(url)
     if url.startswith("//"):
         return True
     try:
@@ -229,6 +246,64 @@ def atom_contents():
     return result
 
 
+def html_assets(document):
+    """Return (kind, reference) for each theme asset an HTML document loads.
+
+    Images are left out: those in post bodies are the owner's content.
+    """
+    assets = []
+    for link in document.find_all("link"):
+        rels = (link.attrs.get("rel") or "").lower().split()
+        if "href" not in link.attrs or not ASSET_RELS.intersection(rels):
+            continue
+        kind = next((name for name in ("stylesheet", "icon") if name in rels), "link")
+        assets.append((kind, Reference("<link href>", link.attrs["href"] or "")))
+    for script in document.find_all("script"):
+        if "src" in script.attrs:
+            reference = Reference("<script src>", script.attrs["src"] or "")
+            assets.append(("script", reference))
+    return assets
+
+
+def css_assets(css):
+    """Return (kind, reference) for each file a stylesheet loads."""
+    return [
+        ("woff2" if urlsplit(ref.url).path.lower().endswith(".woff2") else "css", ref)
+        for ref in css_references(css)
+    ]
+
+
+def asset_path(root, source, url):
+    """Return the resolved build path of a URL held by the file `source`.
+
+    Return None for a data: URL or a pure fragment, which load no file.
+    """
+    url = clean_url(url)
+    if url.startswith("#") or url.lower().startswith("data:"):
+        return None
+    parts = urlsplit(url)
+    path = unquote(parts.path)
+    if parts.netloc or path.startswith("/"):
+        return (root / path.lstrip("/")).resolve()
+    return ((root / source).parent / path).resolve()
+
+
+def asset_problem(root, source, url):
+    """Return why a URL is not a usable file of the build, or None if it is."""
+    if is_external(url):
+        return "is not on this site"
+    path = asset_path(root, source, url)
+    if path is None:
+        return None
+    if not path.is_relative_to(root.resolve()):
+        return "is outside the build"
+    if not path.is_file():
+        return "is not a file in the build"
+    if path.stat().st_size == 0:
+        return "is an empty file"
+    return None
+
+
 class ThirdPartyTest(unittest.TestCase):
     def assert_video_is_plain_link(self, document):
         self.assertEqual(document.find_all(EMBED_TAGS), [])
@@ -263,6 +338,83 @@ class ThirdPartyTest(unittest.TestCase):
         for source, script in built_files(".js"):
             found += violations(source, js_references(script))
         self.assertEqual(found, [], "\n" + "\n".join(found))
+
+    def test_all_theme_assets_resolve_inside_build(self):
+        root = site_dir()
+        assets = [
+            (source, kind, ref)
+            for source, html in built_files(".html")
+            for kind, ref in html_assets(parse_html(html))
+        ] + [
+            (source, kind, ref)
+            for source, css in built_files(".css")
+            for kind, ref in css_assets(css)
+        ]
+
+        found = set()
+        problems = []
+        for source, kind, ref in assets:
+            problem = asset_problem(root, source, ref.url)
+            if problem:
+                problems.append(f"{source}: {ref.element} {ref.url!r} {problem}")
+            elif asset_path(root, source, ref.url) is not None:
+                found.add(kind)
+        self.assertEqual(problems, [], "\n" + "\n".join(problems))
+        for kind in ("stylesheet", "icon", "script", "woff2"):
+            with self.subTest(kind=kind):
+                self.assertIn(kind, found, f"the build loads no {kind} file")
+
+
+class AssetTest(unittest.TestCase):
+    """The asset helpers, on made-up input."""
+
+    def test_html_assets_are_theme_assets_only(self):
+        html = """
+            <link rel="stylesheet" href="/a.css">
+            <link rel="Shortcut ICON" href="/a.svg">
+            <link rel="preload" href="/a.woff2">
+            <link rel="canonical" href="/page/">
+            <link rel="alternate" href="/atom.xml">
+            <script src="/a.js"></script>
+            <script>inline()</script>
+            <img src="/photo.png">
+        """
+        self.assertEqual(
+            [(kind, ref.url) for kind, ref in html_assets(parse_html(html))],
+            [
+                ("stylesheet", "/a.css"),
+                ("icon", "/a.svg"),
+                ("link", "/a.woff2"),
+                ("script", "/a.js"),
+            ],
+        )
+
+    def test_asset_problem(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "site"
+            (root / "css").mkdir(parents=True)
+            (root / "css" / "a b.css").write_text("a { top: 0 }", encoding="utf-8")
+            (root / "empty.js").touch()
+            (Path(folder) / "outside.js").write_text("1", encoding="utf-8")
+            cases = [
+                ("https://devclef.com/css/a%20b.css?v=1#x", None),
+                ("/css/a%20b.css", None),
+                ("a%20b.css", None),
+                ("../css/a%20b.css", None),
+                ("data:image/png;base64,AA", None),
+                ("#mark", None),
+                ("https://cdn.example/a.css", "is not on this site"),
+                ("../../outside.js", "is outside the build"),
+                ("/%2e%2e/outside.js", "is outside the build"),
+                ("/missing.css", "is not a file in the build"),
+                ("css/a%20b.css", "is not a file in the build"),
+                ("/css/", "is not a file in the build"),
+                ("", "is not a file in the build"),
+                ("/empty.js", "is an empty file"),
+            ]
+            for url, problem in cases:
+                with self.subTest(url=url):
+                    self.assertEqual(asset_problem(root, "css/night.css", url), problem)
 
 
 class CollectorTest(unittest.TestCase):
