@@ -942,7 +942,7 @@ main:focus-visible {
   min-width: 0;
 }
 
-.post-tag {
+.tag-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -956,7 +956,7 @@ main:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.post-tag:hover {
+.tag-link:hover {
   border-color: var(--accent);
   color: var(--accent-hover);
 }
@@ -975,7 +975,7 @@ main:focus-visible {
   text-decoration: underline;
 }
 
-.post-tag:focus-visible,
+.tag-link:focus-visible,
 .post-edit:focus-visible,
 .post-nav-card:focus-visible {
   outline: 2px solid var(--accent);
@@ -1023,7 +1023,8 @@ main:focus-visible {
 
 .post-nav-label {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 13px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
   color: var(--muted);
   text-transform: uppercase;
 }

@@ -165,7 +165,7 @@
       {%- if tags | length > 0 %}
       <div class="post-tags">
         {%- for tag in tags %}
-        <a class="post-tag" href="{{ get_taxonomy_url(kind='tags', name=tag) }}">#{{ tag }}</a>
+        <a class="tag-link" href="{{ get_taxonomy_url(kind='tags', name=tag) }}">#{{ tag }}</a>
         {%- endfor %}
       </div>
       {%- endif %}
