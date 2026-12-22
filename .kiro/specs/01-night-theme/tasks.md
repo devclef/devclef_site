@@ -133,7 +133,7 @@
     - `tests/test_posts.py` passes `test_archive_note_matches_config_and_front_matter` and `test_archive_predicate_threshold_and_evergreen_cases`, reading the threshold from `config.next.toml` with synthetic boundary cases; `bash scripts/check.sh` passes.
   - _Requirements: R5.3, R13.5_
 
-- [ ] 11. Add post tags, Edit link and Older/Newer cards
+- [x] 11. Add post tags, Edit link and Older/Newer cards
   - Agent: `dev` · Depends on: 10
   - Scope: `themes/night/templates/page.html`, `themes/night/templates/macros/posts.html`, `themes/night/static/css/night.css`, `tests/test_posts.py`
   - Design: `design.md` headings "R5 Post pages" and "Tests"; `design/README.md` heading "Post — see `post.html`"
