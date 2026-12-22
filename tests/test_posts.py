@@ -1,7 +1,8 @@
 """Acceptance tests for the Night post page (meta line, body, prose styles).
 
 Read the built pages from SITE_NEXT_OUT (falling back to SITE_OUT). Nothing
-here depends on today's date.
+here depends on today's date, except as an upper bound: the test clock is
+only used to say the build day is never later than today.
 """
 from __future__ import annotations
 
@@ -187,11 +188,28 @@ class ArchiveNoteTests(unittest.TestCase):
                     post["date"], today=FLOOR_DAY, years=years
                 ):
                     self.assertEqual(len(notes), 1)
+                elif not helpers.archive_predicate(
+                    post["date"], today=datetime.date.today(), years=years
+                ):
+                    # The build day is never later than today and the
+                    # predicate only grows with the day: no note possible.
+                    self.assertEqual(len(notes), 0)
                 # Posts near the threshold depend on the build day: a note
                 # there must be single and name the post's year.
                 self.assertLessEqual(len(notes), 1)
                 for note in notes:
-                    self.assertIn(str(year), note.text)
+                    self.assertEqual(
+                        " ".join(note.text.split()),
+                        f"From the archive. Written in {year}. Tools and "
+                        "versions have moved on, so treat the details as a "
+                        "snapshot.",
+                    )
+                    self.assertEqual(
+                        note.find("strong").text, "From the archive."
+                    )
+                    svgs = note.find_all("svg")
+                    self.assertEqual(len(svgs), 1)
+                    self.assertEqual(svgs[0].attr("aria-hidden"), "true")
                 if post["slug"] == "garmin-elk":
                     garmin_seen = True
                     self.assertEqual(len(notes), 1)
