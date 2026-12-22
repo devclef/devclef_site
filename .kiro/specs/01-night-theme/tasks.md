@@ -143,7 +143,7 @@
     - `tests/test_posts.py` passes `test_tag_links_and_empty_tags_container`, `test_edit_links_use_source_path` with all four source-path examples, `test_older_newer_cards_and_boundaries` and `test_equal_date_order_and_draft_exclusion`, and `test_post_anatomy_and_meta` now checks the complete R5.1 order; `bash scripts/check.sh` passes.
   - _Requirements: R5.5, R5.6, R5.7, R13.4_
 
-- [ ] 12. Convert the code-topic legacy blocks and add the code-block renderer
+- [x] 12. Convert the code-topic legacy blocks and add the code-block renderer
   - Agent: `dev` · Depends on: 11
   - Scope: `templates/shortcodes/code.html`, `content/code/clientserver-python-scripts.md`, `content/code/gopro-ffmpeg-conversion.md`, `content/code/onconnect-monitoradjust-system-configuration-based-on-network.md`, `content/code/onconnect-updated-to-handle-additional-trigger.md`, `themes/night/static/js/night.js`, `themes/night/templates/page.html`, `themes/night/static/css/night.css`, `tests/test_code_blocks.py`
   - Design: `design.md` headings "R6 Legacy code markers and code blocks", "R11 No third-party requests" and "Tests"; `design/README.md` heading "Post — see `post.html`"
