@@ -69,7 +69,7 @@
       needed for this task to pass `bash scripts/check.sh`.
   - _Requirements: R1.1, R1.2, R1.3, R1.4, R1.5, R1.6, R2.1, R2.2, R2.3, R2.4, R2.5, R3.1, R3.2, R3.3, R3.4, R3.5, R6.1, R6.2, R6.3, R6.4, R6.5, R8.1, R8.2, R8.3, R8.4, R8.5_
 
-- [ ] 2. Add topic creation and refusal safety
+- [x] 2. Add topic creation and refusal safety
   - Agent: `dev` · Depends on: 1
   - Scope: `tools/new_post.py`, `tests/test_new_post.py`, reusing the helpers
     created in task 1 without adding another test module.
