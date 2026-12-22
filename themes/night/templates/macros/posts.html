@@ -157,3 +157,49 @@
     {%- endif -%}
   {%- endif -%}
 {%- endmacro archive_note %}
+
+{#- The tags row and the Edit link. No tags, no .post-tags wrapper. -#}
+{% macro post_foot(page) -%}
+  {%- set tags = page.taxonomies.tags | default(value=[]) %}
+    <div class="post-foot">
+      {%- if tags | length > 0 %}
+      <div class="post-tags">
+        {%- for tag in tags %}
+        <a class="post-tag" href="{{ get_taxonomy_url(kind='tags', name=tag) }}">#{{ tag }}</a>
+        {%- endfor %}
+      </div>
+      {%- endif %}
+      <a class="post-edit" href="https://github.com/devclef/devclef_site/edit/main/content/{{ page.relative_path | safe }}">Edit this page on GitHub →</a>
+    </div>
+{%- endmacro post_foot %}
+
+{#-
+  The Older/Newer cards. The published list is newest first, so Older is the
+  next entry and Newer the previous one. Neighbours are found by source path,
+  so the current post, drafts and same-title drafts never match.
+-#}
+{% macro post_nav(page, ordered) -%}
+  {%- set paths = ordered | trim | split(pat="\n") -%}
+  {%- set_global pos = -1 -%}
+  {%- for path in paths -%}
+    {%- if path == page.relative_path -%}{%- set_global pos = loop.index0 -%}{%- endif -%}
+  {%- endfor -%}
+  {%- if pos >= 0 -%}
+    {%- set_global newer = "" -%}
+    {%- set_global older = "" -%}
+    {%- if pos > 0 -%}{%- set_global newer = paths | nth(n=pos - 1) -%}{%- endif -%}
+    {%- if pos < paths | length - 1 -%}{%- set_global older = paths | nth(n=pos + 1) -%}{%- endif -%}
+    {%- if newer != "" or older != "" %}
+    <nav class="post-nav" aria-label="More posts">
+      {%- if older != "" %}
+      {%- set target = get_page(path=older) %}
+      <a class="post-nav-card is-older" href="{{ target.permalink }}"><span class="post-nav-label">← Older · {{ target.date | date(format="%Y") }}</span><span class="post-nav-title">{{ target.title }}</span></a>
+      {%- endif %}
+      {%- if newer != "" %}
+      {%- set target = get_page(path=newer) %}
+      <a class="post-nav-card is-newer" href="{{ target.permalink }}"><span class="post-nav-label">Newer · {{ target.date | date(format="%Y") }} →</span><span class="post-nav-title">{{ target.title }}</span></a>
+      {%- endif %}
+    </nav>
+    {%- endif -%}
+  {%- endif -%}
+{%- endmacro post_nav %}

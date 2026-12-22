@@ -29,7 +29,7 @@
     <div class="post-body prose">
       {{ page.content | safe }}
     </div>
-    {#- TAGS/EDIT SLOT: the tags and Edit row is filled by a later task. -#}
-    {#- OLDER/NEWER SLOT: the Older and Newer cards are filled by a later task. -#}
+    {{ posts::post_foot(page=page) }}
+    {{ posts::post_nav(page=page, ordered=posts::published_posts()) }}
   </article>
 {% endblock content %}
