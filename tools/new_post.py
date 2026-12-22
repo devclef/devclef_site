@@ -5,6 +5,7 @@ Usage: python3 tools/new_post.py "Post title" <topic> [--slug SLUG] [--date YYYY
 """
 import argparse
 import datetime
+import os
 import re
 import sys
 from pathlib import Path
@@ -34,6 +35,14 @@ def toml_string(text):
         else:
             out.append(ch)
     return '"' + "".join(out) + '"'
+
+
+def _name_max(folder):
+    """The folder's filename component limit in bytes, or the usual 255."""
+    try:
+        return os.pathconf(str(folder), "PC_NAME_MAX")
+    except (OSError, ValueError):
+        return 255
 
 
 class _Parser(argparse.ArgumentParser):
@@ -72,7 +81,10 @@ def _run(argv, today):
     folder = ROOT / "content" / args.topic
     if not folder.is_dir():
         raise Fail("no such topic folder: content/%s" % args.topic)
-    target = folder / (slug + ".md")
+    filename = slug + ".md"
+    if len(filename.encode("utf-8")) > _name_max(folder):
+        raise Fail("empty or malformed slug: %r (use --slug)" % slug)
+    target = folder / filename
     if target.exists():
         raise Fail("already exists: content/%s/%s.md" % (args.topic, slug))
 
