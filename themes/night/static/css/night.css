@@ -457,3 +457,24 @@ body {
   overflow-wrap: break-word;
   color: var(--text-soft);
 }
+
+/* Not found page: design/README.md "Not found". */
+.not-found {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.not-found h1 {
+  margin: 0;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 5vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.not-found p {
+  margin: 0;
+  color: var(--text-soft);
+}
