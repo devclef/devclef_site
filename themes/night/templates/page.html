@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "macros/site.html" as site %}
+{% import "macros/posts.html" as posts %}
 
 {% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
 {% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
@@ -24,7 +25,7 @@
       <span class="reading-time">{{ minutes }} min read</span>
     </p>
     <h1>{{ page.title }}</h1>
-    {#- ARCHIVE SLOT: the archive note is filled by a later task. -#}
+    {{ posts::archive_note(page=page) }}
     <div class="post-body prose">
       {{ page.content | safe }}
     </div>
