@@ -1,6 +1,7 @@
 """Cut-over tests: config.toml is the Night config and the live build is Night."""
 from __future__ import annotations
 
+import re
 import subprocess
 import unittest
 from html.parser import HTMLParser
@@ -142,6 +143,40 @@ class BuiltSiteTests(unittest.TestCase):
         for rel in ("about/index.html", "atom.xml", "404.html"):
             with self.subTest(file=rel):
                 self.assertTrue((root / rel).is_file())
+
+
+README_BANNED = ("config.next.toml", "--config", "submodule", "git submodule update")
+
+
+def _publish_step_two(text):
+    """Return the text of step 2 in README's '### Publish' section."""
+    match = re.search(r"^### Publish\n(.*?)(?=^#{1,3} )", text, re.M | re.S)
+    if not match:
+        return ""
+    step = re.search(r"^2\.(.*?)(?=^\d+\.)", match.group(1), re.M | re.S)
+    return step.group(1) if step else ""
+
+
+class ReadmeTests(unittest.TestCase):
+    def test_readme_has_no_beside_build(self):
+        text = repo_path("README.md").read_text(encoding="utf-8")
+        flat = " ".join(text.split())
+        for needle in README_BANNED:
+            with self.subTest(banned=needle):
+                self.assertFalse(needle in text, f"README.md contains {needle!r}")
+        self.assertFalse("terminus" in text.lower(), "README.md names terminus")
+        self.assertTrue("themes/night/" in text, "README.md lacks themes/night/")
+        sentences = re.split(r"(?<=[.!?])\s+", flat)
+        self.assertTrue(
+            any("config.toml" in s and re.search(r"\bonly\b", s) for s in sentences),
+            "README does not say config.toml is the only configuration",
+        )
+        self.assertTrue(
+            "bash scripts/zola.sh serve" in text,
+            "README.md lacks bash scripts/zola.sh serve",
+        )
+        step = " ".join(_publish_step_two(text).split())
+        self.assertIn("This builds the site", step)
 
 
 if __name__ == "__main__":
