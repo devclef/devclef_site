@@ -18,7 +18,7 @@ general below:
 
 Here is a youtube video from the founder explaining Dogecoin.  
 
-<iframe width="560" height="315" src="//www.youtube.com/embed/7SkMT3WqzLM" frameborder="0" allowfullscreen></iframe>
+[Watch the Dogecoin video on YouTube](https://www.youtube.com/watch?v=7SkMT3WqzLM)
 
 A getting started article from dogecoin.com for my non-geeky friends
 that just want to obtain and use Dogecoin.  
