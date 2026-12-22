@@ -5,7 +5,13 @@ import subprocess
 import unittest
 from html.parser import HTMLParser
 
-from tests.site_helpers import load_toml, repo_path, site_dir
+from tests.site_helpers import (
+    front_matter,
+    load_toml,
+    repo_path,
+    site_dir,
+    topic_sections,
+)
 
 # Tracked paths that may still name the old theme: owner-only files and this test.
 NAME_ALLOWED_PREFIXES = (".kiro/", ".github/")
@@ -18,6 +24,8 @@ TERMINUS_KEYS = (
     "author",
     "responsive_images",
 )
+
+SECTION_TERMINUS_KEYS = ("paginate_by", "transparent")
 
 
 def _taxonomies(config):
@@ -65,6 +73,28 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(len(tags), 1)
         self.assertIs(tags[0].get("feed"), False)
         self.assertIn("archive_after_years", config.get("extra", {}))
+
+
+class FrontMatterTests(unittest.TestCase):
+    def test_no_terminus_section_keys(self):
+        content = repo_path("content")
+        indexes = sorted(content.rglob("_index.md"))
+        self.assertTrue(indexes)
+        for path in indexes:
+            rel = path.relative_to(content).as_posix()
+            data, _ = front_matter(path)
+            for key in SECTION_TERMINUS_KEYS:
+                with self.subTest(file=rel, key=key):
+                    self.assertNotIn(key, data)
+        home, _ = front_matter(content / "_index.md")
+        self.assertIn("title", home)
+        for topic in topic_sections():
+            with self.subTest(topic=topic):
+                data, _ = front_matter(content / topic / "_index.md")
+                self.assertIn("title", data)
+                self.assertIn("description", data)
+                self.assertEqual(data.get("sort_by"), "date")
+                self.assertEqual(data.get("template"), "section.html")
 
 
 class TerminusTests(unittest.TestCase):
