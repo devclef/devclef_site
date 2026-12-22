@@ -738,6 +738,35 @@ main:focus-visible {
   overflow-wrap: break-word;
 }
 
+.archive-note {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: var(--note-bg);
+  border: 1px solid var(--note-line);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--note-text);
+  overflow-wrap: break-word;
+}
+
+.archive-note svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+.archive-note span {
+  min-width: 0;
+}
+
+.archive-note strong {
+  font-weight: 600;
+  color: var(--accent-hover);
+}
+
 .prose {
   min-width: 0;
   font-size: 18px;

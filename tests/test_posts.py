@@ -1,10 +1,12 @@
 """Acceptance tests for the Night post page (meta line, body, prose styles).
 
 Read the built pages from SITE_NEXT_OUT (falling back to SITE_OUT). Nothing
-here depends on today's date.
+here depends on today's date, except as an upper bound: the test clock is
+only used to say the build day is never later than today.
 """
 from __future__ import annotations
 
+import datetime
 import re
 import unittest
 
@@ -164,6 +166,72 @@ class PostPageTests(unittest.TestCase):
                 "content gap: no published post has code outside pre"
             )
         self.assertTrue(any(core | {"code"} <= has for has in found))
+
+
+# A fixed day no build can precede. A post older than this day minus the
+# configured threshold is archived whenever the site is built.
+FLOOR_DAY = datetime.date(2026, 1, 1)
+
+
+class ArchiveNoteTests(unittest.TestCase):
+    def test_archive_note_matches_config_and_front_matter(self):
+        years = helpers.load_toml()["extra"]["archive_after_years"]
+        garmin_seen = False
+        for post in helpers.published_posts():
+            with self.subTest(post=post["relative_path"]):
+                _, article = _article(post)
+                notes = article.find_all(class_="archive-note")
+                year = helpers._as_date(post["date"]).year
+                if post["evergreen"]:
+                    self.assertEqual(len(notes), 0)
+                elif helpers.archive_predicate(
+                    post["date"], today=FLOOR_DAY, years=years
+                ):
+                    self.assertEqual(len(notes), 1)
+                elif not helpers.archive_predicate(
+                    post["date"], today=datetime.date.today(), years=years
+                ):
+                    # The build day is never later than today and the
+                    # predicate only grows with the day: no note possible.
+                    self.assertEqual(len(notes), 0)
+                # Posts near the threshold depend on the build day: a note
+                # there must be single and name the post's year.
+                self.assertLessEqual(len(notes), 1)
+                for note in notes:
+                    self.assertEqual(
+                        " ".join(note.text.split()),
+                        f"From the archive. Written in {year}. Tools and "
+                        "versions have moved on, so treat the details as a "
+                        "snapshot.",
+                    )
+                    self.assertEqual(
+                        note.find("strong").text, "From the archive."
+                    )
+                    svgs = note.find_all("svg")
+                    self.assertEqual(len(svgs), 1)
+                    self.assertEqual(svgs[0].attr("aria-hidden"), "true")
+                if post["slug"] == "garmin-elk":
+                    garmin_seen = True
+                    self.assertEqual(len(notes), 1)
+                    self.assertIn("2016", notes[0].text)
+        self.assertTrue(garmin_seen)
+
+    def test_archive_predicate_threshold_and_evergreen_cases(self):
+        years = helpers.load_toml()["extra"]["archive_after_years"]
+        today = datetime.date(2030, 6, 15)
+        cutoff = datetime.date(2030 - years, 6, 15)
+        one_day = datetime.timedelta(days=1)
+
+        def check(day, evergreen=False):
+            return helpers.archive_predicate(
+                day, evergreen=evergreen, today=today, years=years
+            )
+
+        self.assertFalse(check(cutoff + one_day))
+        self.assertFalse(check(cutoff))
+        self.assertTrue(check(cutoff - one_day))
+        self.assertFalse(check(cutoff - one_day, evergreen=True))
+        self.assertFalse(check(datetime.date(2001, 1, 1), evergreen=True))
 
 
 if __name__ == "__main__":
