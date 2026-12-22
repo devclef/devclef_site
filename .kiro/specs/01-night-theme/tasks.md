@@ -82,7 +82,7 @@
     - `tests/test_about_404.py` passes `test_about_uses_source_and_plain_column` and `test_404_shell_and_recovery_link`; `bash scripts/check.sh` passes.
   - _Requirements: R8.1, R8.2, R13.4_
 
-- [ ] 6. Move post tags into taxonomy front matter
+- [x] 6. Move post tags into taxonomy front matter
   - Agent: `dev` · Depends on: 5
   - Scope: `content/code/*.md`, `content/operations/*.md`, `content/reef-tank/*.md`, `content/tuba/*.md`, `tests/test_tags.py`, `tests/test_urls.py`
   - Design: `design.md` headings "R7 Tags and taxonomy front matter", "R12 Published URLs and drafts" and "Tests"; `design/README.md` heading "Tag pages (`/tags/`, `/tags/<tag>/`)"
