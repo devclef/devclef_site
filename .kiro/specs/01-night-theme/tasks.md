@@ -193,7 +193,7 @@
     - No external font, stylesheet, script, image, media or CSS URL is introduced; both builds and `bash scripts/check.sh` pass.
   - _Requirements: R11.1, R11.2, R11.3, R13.8_
 
-- [ ] 17. Finish page metadata and the Atom feed
+- [x] 17. Finish page metadata and the Atom feed
   - Agent: `dev` · Depends on: 16
   - Scope: `themes/night/templates/atom.xml`, `themes/night/templates/base.html`, `themes/night/templates/index.html`, `themes/night/templates/section.html`, `themes/night/templates/page.html`, `themes/night/templates/about.html`, `themes/night/templates/taxonomy_list.html`, `themes/night/templates/taxonomy_single.html`, `themes/night/templates/404.html`, `tests/test_feed_metadata.py`, `tests/test_urls.py`
   - Design: `design.md` headings "R9 Feed and head metadata", "R12 Published URLs and drafts" and "Tests"; `design/README.md` headings "Behaviour", "Home (`/`) — see `home.html`", "Topic page (`/operations/` and the others)", "Post — see `post.html`", "Tag pages (`/tags/`, `/tags/<tag>/`)", "About (`/about/`)" and "Not found (`404.html`)"
