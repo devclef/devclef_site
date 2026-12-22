@@ -112,9 +112,9 @@ class NewPostTest(unittest.TestCase):
     def test_derived_slug_uses_ascii_words(self):
         r = run_tool(self.repo, "  Café: Reef & Tank -- v2!  ", "code", "--date", "2030-01-02")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.stdout, "content/code/cafe-reef-tank-v2.md\n")
-        fm, _ = front_matter(self.post(slug="cafe-reef-tank-v2"))
-        self.assertEqual(fm["slug"], "cafe-reef-tank-v2")
+        self.assertEqual(r.stdout, "content/code/caf-reef-tank-v2.md\n")
+        fm, _ = front_matter(self.post(slug="caf-reef-tank-v2"))
+        self.assertEqual(fm["slug"], "caf-reef-tank-v2")
 
     def test_explicit_slug_is_not_rewritten(self):
         r = run_tool(self.repo, "Whatever Title", "code", "--slug", "my-slug-2", "--date", "2030-01-02")

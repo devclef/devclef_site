@@ -7,7 +7,6 @@ import argparse
 import datetime
 import re
 import sys
-import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,8 +19,7 @@ class Fail(Exception):
 
 
 def slugify(title):
-    folded = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode()
-    return "-".join(re.findall(r"[a-z0-9]+", folded.lower()))
+    return "-".join(run.lower() for run in re.findall(r"[A-Za-z0-9]+", title))
 
 
 def toml_string(text):
