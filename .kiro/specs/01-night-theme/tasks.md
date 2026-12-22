@@ -153,7 +153,7 @@
     - `tests/test_code_blocks.py` starts the fixed migration manifest for these files and passes `test_converted_blocks_preserve_code_and_position` for them and `test_copy_control_is_added_by_local_script`; both builds and `bash scripts/check.sh` pass while later conversion tasks remain.
   - _Requirements: R6.1, R6.2, R6.3, R11.3, R13.6_
 
-- [ ] 13. Convert the first group of Operations code blocks
+- [x] 13. Convert the first group of Operations code blocks
   - Agent: `dev` · Depends on: 12
   - Scope: `content/operations/add-wpa_supplicant-to-systemd.md`, `content/operations/configuring-irssi.md`, `content/operations/elastic-search-snapshots.md`, `content/operations/garmin-elk.md`, `content/operations/logstash-filter-alert.md`, `tests/test_code_blocks.py`
   - Design: `design.md` headings "R6 Legacy code markers and code blocks" and "Tests"; `design/README.md` heading "Post — see `post.html`"
